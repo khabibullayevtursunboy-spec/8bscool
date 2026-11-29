@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { User } from '../types';
 import { StorageService } from '../services/storage';
 import { checkAdminPassword } from '../services/adminAuth';
+import { getViewMode, setViewMode } from '../services/desktopMode';
+import { getLang, setLang } from '../i18n';
 import { 
   X, 
   Settings, 
@@ -27,6 +29,15 @@ function downloadJson(obj: unknown, filename: string) {
     URL.revokeObjectURL(url);
   } catch { /* ignore */ }
 }
+
+const ANIM_KEY = 'maktab29_anim';
+function animOn(): boolean { try { return localStorage.getItem(ANIM_KEY) !== 'off'; } catch { return true; } }
+function toggleAnimations() {
+  const next = animOn() ? 'off' : 'on';
+  try { localStorage.setItem(ANIM_KEY, next); } catch { /* ignore */ }
+  document.documentElement.classList.toggle('no-anim', next === 'off');
+}
+function setFontScale(scale: number) { document.documentElement.style.fontSize = `${scale * 100}%`; try { localStorage.setItem('maktab29_font_scale', String(scale)); } catch { /* ignore */ } }
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -262,6 +273,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 try { const data = JSON.parse(await f.text()); const r = StorageService.importAll(data); alert(r.message); } catch { alert('Faylni o\'qib bo\'lmadi'); }
               }} />
             </label>
+          </div>
+        </div>
+
+        {/* Ko'rinish: viewport, animatsiya, shrift, til */}
+        <div className="p-4 border-t-2 border-slate-800 bg-slate-950/80 space-y-3">
+          <h4 className="text-xs font-black text-white">Ko'rinish</h4>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {/* Desktop/Mobil */}
+            <button type="button" onClick={() => { const m = getViewMode() === 'desktop' ? 'mobile' : 'desktop'; setViewMode(m); }} className="py-2 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 font-bold">
+              {getViewMode() === 'desktop' ? "Mobil ko'rinish" : 'Desktop ko\'rinish'}
+            </button>
+            {/* Animatsiya */}
+            <button type="button" onClick={() => toggleAnimations()} className="py-2 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 font-bold">Animatsiya {animOn() ? 'o\'chirish' : 'yoqish'}</button>
+          </div>
+          {/* Shrift o'lchami */}
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-300">Shrift o'lchami</span>
+            <div className="flex gap-1">
+              <button type="button" onClick={() => setFontScale(0.9)} className="px-2 py-1 rounded bg-slate-800">A-</button>
+              <button type="button" onClick={() => setFontScale(1)} className="px-2 py-1 rounded bg-slate-800">A</button>
+              <button type="button" onClick={() => setFontScale(1.15)} className="px-2 py-1 rounded bg-slate-800">A+</button>
+            </div>
+          </div>
+          {/* Til */}
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-300">Til</span>
+            <select value={getLang()} onChange={(e) => { setLang(e.target.value as 'uz' | 'ru' | 'en'); }} className="px-2 py-1 rounded-lg bg-slate-800 text-slate-200">
+              <option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option>
+            </select>
           </div>
         </div>
 

@@ -24,6 +24,7 @@ import { DailyBonusModal } from './components/DailyBonusModal';
 import { Footer } from './components/Footer';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PageLoader } from './components/PageLoader';
+import { TopToolbar } from './components/TopToolbar';
 
 // Code splitting: og'ir o'yinlar va yangi panellar alohida chunk'larga
 const MultiplayerArena = React.lazy(() => import('./components/MultiplayerArena').then(m => ({ default: m.MultiplayerArena })));
@@ -540,6 +541,9 @@ export default function App() {
     <div className={`relative min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors ${theme}`}>
       <Backdrop />
 
+      {/* Tepa toolbar: Yuklab olish + Desktop/Mobil */}
+      <TopToolbar />
+
       {/* Top Navbar */}
       <Navbar
         currentUser={currentUser}
@@ -699,7 +703,10 @@ export default function App() {
                   <div className="relative isolate h-full min-h-[204px] sm:min-h-[354px] rounded-[22px] overflow-hidden group">
                     <img
                       src={schoolHeroBanner}
-                      alt="29-Maktab o'quvchilari"
+                      alt="8-Sinf o'quvchilari"
+                      decoding="async"
+                      width={1200}
+                      height={480}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-transparent flex flex-col justify-end p-6 text-white">

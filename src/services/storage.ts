@@ -603,7 +603,11 @@ function authHeaders(): Record<string, string> {
   return headers;
 }
 
+const POLL_INTERVAL_MS = 5000; // 2000 -> 5000 (lag/batareya); hidden/offline'da o'tkazilmaydi
+
 async function checkServerUpdates() {
+  if (typeof document !== 'undefined' && document.hidden) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
   try {
     const res = await fetch(`${API_BASE}/api/version`, { headers: authHeaders() });
     if (!res.ok) return;
@@ -689,6 +693,40 @@ function getStorage<T>(key: string, defaultValue: T): T {
   }
 }
 
+// ---- Server yozuv navbati: per-section debounce + ketma-ket yuborish ----
+const serverWriteTimers = new Map<string, number>();
+const serverWritePending = new Map<string, unknown>();
+let serverWriteFlushing = false;
+const SERVER_WRITE_DEBOUNCE_MS = 400;
+
+function queueServerWrite(section: string, data: unknown) {
+  serverWritePending.set(section, data);
+  const existing = serverWriteTimers.get(section);
+  if (existing) window.clearTimeout(existing);
+  const t = window.setTimeout(() => { serverWriteTimers.delete(section); flushServerWrites(); }, SERVER_WRITE_DEBOUNCE_MS);
+  serverWriteTimers.set(section, t);
+}
+
+async function flushServerWrites() {
+  if (serverWriteFlushing) return;
+  serverWriteFlushing = true;
+  try {
+    for (const [section, data] of Array.from(serverWritePending.entries())) {
+      serverWritePending.delete(section);
+      try {
+        const r = await fetch(`${API_BASE}/api/data/update`, {
+          method: 'POST', headers: authHeaders(), body: JSON.stringify({ section, data })
+        });
+        const d = await r.json().catch(() => null);
+        if (d && d.version) localServerVersion = d.version;
+      } catch { /* offline fallback: keyingi safar sync bo'ladi */ }
+    }
+  } finally {
+    serverWriteFlushing = false;
+    if (serverWritePending.size > 0) flushServerWrites();
+  }
+}
+
 function setStorage<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -698,21 +736,10 @@ function setStorage<T>(key: string, value: T): void {
       channel.close();
     }
 
-    // Persist to backend so changes apply across all devices! (maxfiy maydonlar scrub qilinadi)
+    // Persist to backend (debounce + navbat: mobil lag kamaytirish)
     const section = KEY_TO_SECTION_MAP[key];
     if (section && typeof window !== 'undefined') {
-      fetch(`${API_BASE}/api/data/update`, {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ section, data: scrubSecrets(value) })
-      })
-      .then(r => r.json())
-      .then(d => {
-        if (d && d.version) {
-          localServerVersion = d.version;
-        }
-      })
-      .catch(() => {});
+      queueServerWrite(section, scrubSecrets(value));
     }
   } catch (e) {
     console.error('Storage write error:', e);
@@ -816,8 +843,10 @@ export const StorageService = {
       syncInitialToServer().then(() => {
         if (!isPollingStarted) {
           isPollingStarted = true;
-          setInterval(checkServerUpdates, 2000);
+          // Adaptive polling: pauza qachon sahifa yashirin/oflayn; tezkor emas (mobil batareya + lag)
+          setInterval(() => { if (!document.hidden && navigator.onLine) checkServerUpdates(); }, POLL_INTERVAL_MS);
           window.addEventListener('focus', checkServerUpdates);
+          window.addEventListener('online', checkServerUpdates);
           window.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
               checkServerUpdates();

@@ -8,7 +8,8 @@ import {
   Subject,
   Teacher,
   LessonScheduleItem,
-  LibraryBook
+  LibraryBook,
+  HomeworkItem
 } from '../types';
 import { StorageService, ALL_BADGES } from '../services/storage';
 import { 
@@ -26,6 +27,7 @@ import {
   Search,
   Users,
   Calendar,
+  ClipboardList,
   GraduationCap,
   BookOpen,
   Edit2
@@ -37,7 +39,7 @@ interface AdminPanelModalProps {
   onDataChanged: () => void;
 }
 
-type AdminTab = 'tests' | 'library' | 'teachers' | 'promos' | 'announcements' | 'students' | 'texts';
+type AdminTab = 'tests' | 'library' | 'teachers' | 'promos' | 'announcements' | 'students' | 'texts' | 'schedule' | 'homework';
 
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   isOpen,
@@ -45,6 +47,43 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   onDataChanged
 }) => {
   const [activeTab, setActiveTab] = useState<AdminTab>('tests');
+
+  // Dars jadvali & uy vazifasi
+  const [schedule, setSchedule] = useState<LessonScheduleItem[]>(StorageService.getSchedule());
+  const [schedForm, setSchedForm] = useState<{ day: LessonScheduleItem['day']; time: string; subject: string; room: string; teacher: string; classId: string; date: string; notes: string }>({
+    day: 'Dushanba', time: '08:00 - 08:45', subject: 'Texnologiya', room: 'Ustaxona (101)', teacher: '', classId: '', date: '', notes: ''
+  });
+  const [homeworkList, setHomeworkList] = useState<HomeworkItem[]>(StorageService.getHomework());
+  const [hwForm, setHwForm] = useState({ subject: 'Texnologiya', task: '', dueDate: '', classId: '', maxScore: 100, attachmentUrl: '' });
+
+  const refreshSchedule = () => setSchedule(StorageService.getSchedule());
+  const refreshHomework = () => setHomeworkList(StorageService.getHomework());
+
+  const SCHEDULE_DAYS: LessonScheduleItem['day'][] = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+
+  const addSched = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!schedForm.subject.trim()) return;
+    StorageService.addScheduleItem({
+      day: schedForm.day, time: schedForm.time, subject: schedForm.subject, room: schedForm.room,
+      teacher: schedForm.teacher, classId: schedForm.classId || undefined, date: schedForm.date || undefined, notes: schedForm.notes || undefined,
+    });
+    setSchedForm({ ...schedForm, subject: '', notes: '' }); refreshSchedule(); onDataChanged();
+  };
+  const updateSched = (item: LessonScheduleItem) => { StorageService.updateScheduleItem(item); refreshSchedule(); onDataChanged(); };
+  const deleteSched = (id: string) => { StorageService.deleteScheduleItem(id); refreshSchedule(); onDataChanged(); };
+
+  const addHw = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hwForm.task.trim()) return;
+    StorageService.addHomework({
+      subject: hwForm.subject, task: hwForm.task, dueDate: hwForm.dueDate || 'Belgilanmagan',
+      classId: hwForm.classId || undefined, maxScore: hwForm.maxScore, attachmentUrl: hwForm.attachmentUrl || undefined,
+    });
+    StorageService.addNotification({ title: 'Yangi vazifa', body: hwForm.task.slice(0, 60), type: 'homework', link: 'homework' });
+    setHwForm({ ...hwForm, task: '', dueDate: '', attachmentUrl: '' }); refreshHomework(); onDataChanged();
+  };
+  const deleteHw = (id: string) => { StorageService.deleteHomework(id); refreshHomework(); onDataChanged(); };
 
   // 1. Tests State
   const [questions, setQuestions] = useState<TestQuestion[]>(StorageService.getQuestions());
@@ -443,6 +482,26 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           >
             <Sliders className="w-4 h-4" />
             Sayt Matnlari
+          </button>
+
+          <button
+            onClick={() => setActiveTab('schedule')}
+            className={`py-3.5 border-b-2 whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'schedule' ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Calendar className="w-4 h-4 text-indigo-500" />
+            Dars jadvali ({schedule.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('homework')}
+            className={`py-3.5 border-b-2 whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'homework' ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4 text-emerald-500" />
+            Uy vazifasi ({homeworkList.length})
           </button>
         </div>
 
@@ -1346,6 +1405,74 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 </button>
               </div>
             </form>
+          )}
+
+          {/* TAB: DARS JADVALI */}
+          {activeTab === 'schedule' && (
+            <div className="space-y-5">
+              <form onSubmit={addSched} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+                <h4 className="font-semibold text-sm flex items-center gap-2"><Plus className="w-4 h-4 text-blue-600" /> Yangi dars</h4>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <select value={schedForm.day} onChange={e => setSchedForm({ ...schedForm, day: e.target.value as LessonScheduleItem['day'] })} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                    {SCHEDULE_DAYS.map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                  <input value={schedForm.time} onChange={e => setSchedForm({ ...schedForm, time: e.target.value })} placeholder="Vaqt (08:00 - 08:45)" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={schedForm.subject} onChange={e => setSchedForm({ ...schedForm, subject: e.target.value })} placeholder="Fan" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={schedForm.room} onChange={e => setSchedForm({ ...schedForm, room: e.target.value })} placeholder="Xona" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={schedForm.teacher} onChange={e => setSchedForm({ ...schedForm, teacher: e.target.value })} placeholder="O'qituvchi" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={schedForm.date} onChange={e => setSchedForm({ ...schedForm, date: e.target.value })} type="date" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={schedForm.notes} onChange={e => setSchedForm({ ...schedForm, notes: e.target.value })} placeholder="Izoh" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <select value={schedForm.classId} onChange={e => setSchedForm({ ...schedForm, classId: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                    <option value="">Barcha sinflar</option>
+                    {StorageService.getClasses().map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Qo'shish</button>
+              </form>
+
+              <div className="space-y-2">
+                {schedule.length === 0 ? <p className="text-slate-500 text-sm">Jadval bo'sh.</p> : schedule.map(s => (
+                  <div key={s.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 text-sm">
+                    <input defaultValue={s.day} onBlur={e => updateSched({ ...s, day: e.target.value as LessonScheduleItem['day'] })} className="w-28 px-2 py-1 rounded-lg border dark:border-slate-700 bg-transparent" />
+                    <input defaultValue={s.time} onBlur={e => updateSched({ ...s, time: e.target.value })} className="w-32 px-2 py-1 rounded-lg border dark:border-slate-700 bg-transparent" />
+                    <input defaultValue={s.subject} onBlur={e => updateSched({ ...s, subject: e.target.value })} className="flex-1 min-w-32 px-2 py-1 rounded-lg border dark:border-slate-700 bg-transparent" />
+                    <input defaultValue={s.room} onBlur={e => updateSched({ ...s, room: e.target.value })} className="w-28 px-2 py-1 rounded-lg border dark:border-slate-700 bg-transparent" />
+                    <input defaultValue={s.teacher} onBlur={e => updateSched({ ...s, teacher: e.target.value })} className="w-32 px-2 py-1 rounded-lg border dark:border-slate-700 bg-transparent" />
+                    <button onClick={() => deleteSched(s.id)} className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB: UY VAZIFA */}
+          {activeTab === 'homework' && (
+            <div className="space-y-5">
+              <form onSubmit={addHw} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+                <h4 className="font-semibold text-sm flex items-center gap-2"><Plus className="w-4 h-4 text-emerald-600" /> Yangi vazifa</h4>
+                <input value={hwForm.subject} onChange={e => setHwForm({ ...hwForm, subject: e.target.value })} placeholder="Fan" className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <textarea value={hwForm.task} onChange={e => setHwForm({ ...hwForm, task: e.target.value })} placeholder="Vazifa matni" className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <input value={hwForm.dueDate} onChange={e => setHwForm({ ...hwForm, dueDate: e.target.value })} placeholder="Muddat" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input type="number" value={hwForm.maxScore} onChange={e => setHwForm({ ...hwForm, maxScore: Number(e.target.value) || 100 })} placeholder="Max ball" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={hwForm.attachmentUrl} onChange={e => setHwForm({ ...hwForm, attachmentUrl: e.target.value })} placeholder="Material havolasi" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <select value={hwForm.classId} onChange={e => setHwForm({ ...hwForm, classId: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                    <option value="">Barcha sinflar</option>
+                    {StorageService.getClasses().map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <button type="submit" className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Berish</button>
+              </form>
+
+              <div className="space-y-2">
+                {homeworkList.length === 0 ? <p className="text-slate-500 text-sm">Vazifa yo'q.</p> : homeworkList.map(h => (
+                  <div key={h.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-sm">
+                    <div><div className="font-semibold">{h.task}</div><div className="text-xs text-slate-500">{h.subject} · {h.dueDate} · {(h.completedBy || []).length} bajardi</div></div>
+                    <button onClick={() => deleteHw(h.id)} className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>
