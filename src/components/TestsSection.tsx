@@ -121,6 +121,11 @@ export const TestsSection: React.FC<TestsSectionProps> = ({ currentUser, onUserS
     // To'g'ri javoblar endi bu foydalanuvchiga qayta chiqmaydi
     if (solvedNow.length > 0) saveSolved(userId, solvedNow);
 
+    // Analytics: har bir javob log qilinadi
+    session.forEach((q, idx) => {
+      StorageService.logAnswer({ userId, subject: selectedGrade ?? undefined, correct: selectedAnswers[idx] === q.correctIndex, source: 'tests' });
+    });
+
     const coins = correct * 10;
     const xp = correct * 15;
     if (currentUser && correct > 0) {

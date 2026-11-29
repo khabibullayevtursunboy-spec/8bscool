@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import schoolHeroBanner from './assets/images/school_hero_banner_1793015711991.jpg';
 import { User, TeacherAccount, SiteSettings, Announcement, TestQuestion } from './types';
 import { StorageService } from './services/storage';
@@ -11,10 +11,6 @@ import { AuthScreen } from './components/AuthScreen';
 import { Navbar } from './components/Navbar';
 import { BottomNav, TabKey } from './components/BottomNav';
 import { ProfileModal } from './components/ProfileModal';
-import { MultiplayerArena } from './components/MultiplayerArena';
-import { BoardGamesArena } from './components/BoardGamesArena';
-import { MillionaireGame } from './components/MillionaireGame';
-import { MemoryGame } from './components/MemoryGame';
 import { PomodoroTimer } from './components/PomodoroTimer';
 import { TestsSection } from './components/TestsSection';
 import { DigitalLibrary } from './components/DigitalLibrary';
@@ -26,13 +22,24 @@ import { SettingsModal } from './components/SettingsModal';
 import { TeacherPanelModal } from './components/TeacherPanelModal';
 import { DailyBonusModal } from './components/DailyBonusModal';
 import { Footer } from './components/Footer';
-import { TugOfWarGame } from './components/TugOfWarGame';
-import { HistoryPuzzleGame } from './components/HistoryPuzzleGame';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PageLoader } from './components/PageLoader';
-import { WordRaceGame } from './components/WordRaceGame';
-import SnakeGame from './components/SnakeGame';
-import { MazeGame } from './components/MazeGame';
+
+// Code splitting: og'ir o'yinlar va yangi panellar alohida chunk'larga
+const MultiplayerArena = React.lazy(() => import('./components/MultiplayerArena').then(m => ({ default: m.MultiplayerArena })));
+const BoardGamesArena = React.lazy(() => import('./components/BoardGamesArena').then(m => ({ default: m.BoardGamesArena })));
+const MillionaireGame = React.lazy(() => import('./components/MillionaireGame').then(m => ({ default: m.MillionaireGame })));
+const MemoryGame = React.lazy(() => import('./components/MemoryGame').then(m => ({ default: m.MemoryGame })));
+const TugOfWarGame = React.lazy(() => import('./components/TugOfWarGame').then(m => ({ default: m.TugOfWarGame })));
+const HistoryPuzzleGame = React.lazy(() => import('./components/HistoryPuzzleGame').then(m => ({ default: m.HistoryPuzzleGame })));
+const WordRaceGame = React.lazy(() => import('./components/WordRaceGame').then(m => ({ default: m.WordRaceGame })));
+const SnakeGame = React.lazy(() => import('./components/SnakeGame'));
+const MazeGame = React.lazy(() => import('./components/MazeGame').then(m => ({ default: m.MazeGame })));
+const HomeworkPanel = React.lazy(() => import('./components/HomeworkPanel').then(m => ({ default: m.HomeworkPanel })));
+const SchedulePanel = React.lazy(() => import('./components/SchedulePanel').then(m => ({ default: m.SchedulePanel })));
+const NotificationsPanel = React.lazy(() => import('./components/NotificationsPanel').then(m => ({ default: m.NotificationsPanel })));
+const ClassesPanel = React.lazy(() => import('./components/ClassesPanel').then(m => ({ default: m.ClassesPanel })));
+const ProgressDashboard = React.lazy(() => import('./components/ProgressDashboard').then(m => ({ default: m.ProgressDashboard })));
 import {
   Swords,
   Trophy,
@@ -208,8 +215,8 @@ const FEATURE_CARDS: FeatureCard[] = [
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 /* ---------- Sahifalar orasida o'tishdagi yuklanish ekrani ---------- */
-// Yuklanish ekrani necha millisekund ko'rinadi (4000 = 4 soniya). Qisqartirish uchun shu sonni o'zgartiring.
-const PAGE_LOAD_MS = 4000;
+// Yuklanish ekrani necha millisekund ko'rinadi. Qisqartirish uchun shu sonni o'zgartiring.
+const PAGE_LOAD_MS = 800;
 
 const PAGE_NAMES: Record<string, string> = {
   home: 'Bosh sahifa',
@@ -227,7 +234,12 @@ const PAGE_NAMES: Record<string, string> = {
   historypuzzle: 'Tarix Puzzle',
   wordrace: "So'z Poygasi",
   snake: 'Snake 3D — English Challenge',
-  maze: 'Sky Maze 3D'
+  maze: 'Sky Maze 3D',
+  homework: 'Uy Vazifalari',
+  schedule: 'Dars Jadvali',
+  notifications: 'Bildirishnomalar',
+  classes: 'Sinflar',
+  progress: 'Mening Progressim'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -311,8 +323,22 @@ export default function App() {
     startPageLoader(PAGE_NAMES[tab as string] ?? 'Sahifa', () => {
       setActiveTabRaw(tab);
       window.scrollTo({ top: 0 });
+      // Routing: URL hash sinxronlanadi
+      try { window.history.replaceState(null, '', `#${tab}`); } catch { /* ignore */ }
     });
   };
+
+  // Routing: sahifa yuklanganda hash'dan tabni tiklash + orqaga/oldinga (popstate)
+  useEffect(() => {
+    const applyHash = () => {
+      const h = window.location.hash.replace(/^#/, '') as TabKey;
+      if (h && h in PAGE_NAMES) setActiveTabRaw(h);
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Quick Daily Question on Home page
   const [dailyQIndex, setDailyQIndex] = useState(0);
@@ -527,6 +553,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="relative flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8 pb-28 sm:pb-32">
+      <Suspense fallback={<div className="p-8 text-center text-slate-500">Yuklanmoqda...</div>}>
 
         {/* TAB 1: ASOSIY (HOME) */}
         {activeTab === 'home' && (
@@ -618,12 +645,11 @@ export default function App() {
                   </div>
 
                   <h1 className="gaming-portal-title">
-                    <span className="block">8-SINF UCHUN</span>
-                    <span className="gaming-title-accent block">GAMING PORTAL</span>
+                    <span className="block">{settings.heroTitle || '8-SINF UCHUN GAMING PORTAL'}</span>
                   </h1>
 
                   <p className="gaming-portal-subtitle mt-6 max-w-xl">
-                    Do‘stlaring bilan bellash, bilimlaringni sinab ko‘r va reytingda yuqoriga ko‘taril!
+                    {settings.heroSubtitle || 'Do‘stlaring bilan bellash, bilimlaringni sinab ko‘r va reytingda yuqoriga ko‘taril!'}
                   </p>
                 </div>
 
@@ -1000,11 +1026,36 @@ export default function App() {
         )}
 
         {/* TAB: SKY MAZE 3D */}
-        {activeTab === ('maze' as TabKey) && (
+        {activeTab === 'maze' && (
           <MazeGame
             currentUser={currentUser}
             onUserStatsUpdated={handleUserStatsUpdated}
           />
+        )}
+
+        {/* TAB: UY VAZIFALARI */}
+        {activeTab === 'homework' && (
+          <HomeworkPanel currentUser={currentUser} isTeacher={!!currentTeacher} onChanged={handleAdminDataChanged} />
+        )}
+
+        {/* TAB: DARS JADVALI */}
+        {activeTab === 'schedule' && (
+          <SchedulePanel currentUser={currentUser} />
+        )}
+
+        {/* TAB: BILDIRISHNOMALAR */}
+        {activeTab === 'notifications' && (
+          <NotificationsPanel currentUser={currentUser} />
+        )}
+
+        {/* TAB: SINFLAR */}
+        {activeTab === 'classes' && (
+          <ClassesPanel currentUser={currentUser} isTeacher={!!currentTeacher} />
+        )}
+
+        {/* TAB: PROGRESS */}
+        {activeTab === 'progress' && (
+          <ProgressDashboard currentUser={currentUser} />
         )}
 
         {/* TAB: TESTLAR */}
@@ -1058,7 +1109,7 @@ export default function App() {
 
         {/* TAB: KUTUBXONA */}
         {activeTab === 'library' && (
-          <DigitalLibrary />
+          <DigitalLibrary currentUser={currentUser} />
         )}
 
         {/* TAB: USTOZLARNI BAHOLASH */}
@@ -1085,6 +1136,7 @@ export default function App() {
             onUserUpdated={(updated) => setCurrentUser(updated)}
           />
         )}
+      </Suspense>
       </main>
 
       {/* Footer */}

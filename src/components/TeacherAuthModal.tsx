@@ -188,7 +188,7 @@ export const TeacherAuthModal: React.FC<TeacherAuthModalProps> = ({
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Parolni kiriting (masalan: 29maktab)"
+                  placeholder="Parolni kiriting"
                   required
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
@@ -205,7 +205,7 @@ export const TeacherAuthModal: React.FC<TeacherAuthModalProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
-                💡 <span className="font-semibold text-slate-700 dark:text-slate-300">Namuna o'qituvchi akkaunti:</span> Login: <code className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">tursunboy</code> | Parol: <code className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">29maktab</code>
+                 💡 <span className="font-semibold text-slate-700 dark:text-slate-300">O'qituvchi akkaunti:</span> admin panelda yoki backendda yaratiladi. Seeded parol <code className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">VITE_DEFAULT_TEACHER_PASSWORD</code> env'dan.
               </div>
             </form>
           ) : (

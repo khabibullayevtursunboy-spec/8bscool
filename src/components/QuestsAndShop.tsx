@@ -26,7 +26,7 @@ export const QuestsAndShop: React.FC<QuestsAndShopProps> = ({
   onNavigateToTab 
 }) => {
   const [activeTab, setActiveTab] = useState<'quests' | 'shop'>('quests');
-  const [quests, setQuests] = useState<DailyQuest[]>(StorageService.getQuests());
+  const [quests, setQuests] = useState<DailyQuest[]>(StorageService.getQuests(currentUser?.id));
   const [shopItems] = useState<ShopItem[]>(INITIAL_SHOP_ITEMS);
   const [homeworkList] = useState<HomeworkItem[]>(StorageService.getHomework());
 
@@ -41,7 +41,7 @@ export const QuestsAndShop: React.FC<QuestsAndShopProps> = ({
     setQuestMessage({ text: res.message, isError: !res.success });
 
     if (res.success) {
-      setQuests(StorageService.getQuests());
+      setQuests(StorageService.getQuests(currentUser.id));
       const fresh = StorageService.getCurrentUser();
       if (fresh) onUserUpdated(fresh);
     }

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { User, TeacherAccount } from '../types';
 import { StorageService } from '../services/storage';
+import { checkAdminPassword } from '../services/adminAuth';
+import { apiClient } from '../services/apiClient';
+import { backendLogin, backendRegister } from '../services/authAdapter';
 import { TeacherAuthModal } from './TeacherAuthModal';
 import { 
   LogIn, 
@@ -82,16 +85,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
+    // 1) Backend (Django JWT) — agar sozlangan bo'lsa
+    if (apiClient.isBackendConfigured) {
+      const backendUser = await backendLogin(loginUsername.trim(), loginPassword);
+      if (backendUser) {
+        setSuccessMsg(`Xush kelibsiz, ${backendUser.fullName}!`);
+        setTimeout(() => onSuccess(backendUser), 400);
+        return;
+      }
+    }
+
+    // 2) Lokal (offline) rejim — parol har doim tekshiriladi
     const users = StorageService.getUsers();
     const cleanU = loginUsername.trim().toLowerCase();
-
-    const user = users.find(u => 
-      u.username.toLowerCase() === cleanU && 
-      (u.password ? u.password === loginPassword : true)
+    const user = users.find(u =>
+      u.username.toLowerCase() === cleanU &&
+      !!u.password && u.password === loginPassword
     );
 
     if (!user) {
@@ -101,12 +114,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
     StorageService.setCurrentUserId(user.id);
     setSuccessMsg(`Xush kelibsiz, ${user.fullName}!`);
-    setTimeout(() => {
-      onSuccess(user);
-    }, 400);
+    setTimeout(() => { onSuccess(user); }, 400);
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -116,6 +127,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }
 
     const cleanUsername = username.trim().toLowerCase();
+
+    // 1) Backend (Django JWT) — agar sozlangan bo'lsa
+    if (apiClient.isBackendConfigured) {
+      const backendUser = await backendRegister({ username: cleanUsername, password, fullName, schoolClass: grade });
+      if (backendUser) {
+        setSuccessMsg('Akkaunt yaratildi! Kirilmoqda...');
+        setTimeout(() => onSuccess(backendUser), 500);
+        return;
+      }
+    }
+
+    // 2) Lokal (offline) rejim
     const users = StorageService.getUsers();
     if (users.some(u => u.username.toLowerCase() === cleanUsername)) {
       setError('Bu login band! Boshqa login kiriting.');
@@ -186,7 +209,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   const handleAdminSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminPassword === '29maktab') {
+    if (checkAdminPassword(adminPassword)) {
       setShowAdminPrompt(false);
       setAdminPassword('');
       setAdminError(false);

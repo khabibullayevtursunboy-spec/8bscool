@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { User } from '../types';
 import { StorageService } from '../services/storage';
+import { checkAdminPassword } from '../services/adminAuth';
 import { 
   X, 
   Settings, 
@@ -17,6 +18,15 @@ import {
   ChevronRight,
   Flame
 } from 'lucide-react';
+
+function downloadJson(obj: unknown, filename: string) {
+  try {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  } catch { /* ignore */ }
+}
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -95,7 +105,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Submit admin password
   const handleAdminSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminPassword === '29maktab') {
+    if (checkAdminPassword(adminPassword)) {
       setShowAdminPrompt(false);
       setAdminPassword('');
       setAdminError(false);
@@ -238,6 +248,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <p className="leading-relaxed text-[11px] text-slate-400 font-medium">
               Tokarlik stanoklari, duradgorlik, chilangarlik, elektrotexnika va texnologik xaritalar bo'yicha interaktiv darslik va savol-javob maydoni.
             </p>
+          </div>
+        </div>
+
+        {/* Backup / Restore */}
+        <div className="p-4 border-t-2 border-slate-800 bg-slate-950/80 space-y-2">
+          <h4 className="text-xs font-black text-white">Ma'lumotlar backup / tiklash</h4>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => downloadJson(StorageService.exportAll(), '8class-backup.json')} className="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">Eksport (JSON)</button>
+            <label className="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 text-center cursor-pointer">Import
+              <input type="file" accept="application/json" className="hidden" onChange={async (e) => {
+                const f = e.target.files?.[0]; if (!f) return;
+                try { const data = JSON.parse(await f.text()); const r = StorageService.importAll(data); alert(r.message); } catch { alert('Faylni o\'qib bo\'lmadi'); }
+              }} />
+            </label>
           </div>
         </div>
 

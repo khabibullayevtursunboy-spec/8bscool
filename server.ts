@@ -1,6 +1,8 @@
+import 'dotenv/config';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import fs from 'fs';
+import fsp from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -14,153 +16,150 @@ app.use(express.json({ limit: '15mb' }));
 
 const DATA_DIR = path.resolve(__dirname, 'data');
 const DB_FILE = path.resolve(DATA_DIR, 'db.json');
+const TMP_FILE = path.resolve(DATA_DIR, 'db.json.tmp');
 
-// Ensure data folder exists
 if (!fs.existsSync(DATA_DIR)) {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  } catch (e) {
-    console.error('Failed to create data dir:', e);
-  }
+  try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) { console.error('Failed to create data dir:', e); }
 }
 
 interface ServerDb {
   version: number;
   lastUpdated: number;
-  settings?: any;
-  questions?: any[];
-  schedule?: any[];
-  teachers?: any[];
-  library?: any[];
-  promos?: any[];
-  announcements?: any[];
-  homework?: any[];
-  quests?: any[];
-  users?: any[];
-  rooms?: any[];
-  teacher_accounts?: any[];
-  board_rooms?: any;
+  [key: string]: unknown;
 }
 
-function readDb(): ServerDb {
+const DEFAULT_DB: ServerDb = { version: 1, lastUpdated: Date.now() };
+
+// XAVFSIZLIK: serverga/uddaga hech qachon maxfiy maydonlarni chiqarmaymiz
+const SECRET_FIELDS = new Set(['password', 'password2', 'newPassword', 'oldPassword', '__proto__', 'constructor', 'prototype']);
+function scrubSecrets<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((v) => scrubSecrets(v)) as unknown as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SECRET_FIELDS.has(k)) continue;
+      out[k] = scrubSecrets(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+// XAVFSIZLIK: bu bo'limlar klient tomonidan to'g'ridan-to'g'ri yozilmasligi kerak
+const PROTECTED_SECTIONS = new Set(['users', 'teacher_accounts']);
+// XAVFSIZLIK: faqat shu bo'limlarga ruxsat
+const SYNC_SECTIONS = new Set([
+  'settings', 'questions', 'schedule', 'teachers', 'library', 'promos',
+  'announcements', 'homework', 'quests', 'rooms', 'board_rooms',
+  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts',
+]);
+const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+async function readDb(): Promise<ServerDb> {
   try {
-    if (fs.existsSync(DB_FILE)) {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      if (raw.trim()) {
-        return JSON.parse(raw);
-      }
+    const raw = await fsp.readFile(DB_FILE, 'utf-8');
+    if (raw.trim()) {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_DB, ...parsed };
     }
   } catch (e) {
     console.error('Error reading db.json:', e);
   }
-  return {
-    version: 1,
-    lastUpdated: Date.now()
-  };
+  return { ...DEFAULT_DB };
 }
 
-function writeDb(db: ServerDb): boolean {
-  try {
+async function writeDb(db: ServerDb): Promise<boolean> {
+  // serializatsiya: bir vaqtda faqat bitta yozuv; atomik rename
+  const run = writeQueue.then(async () => {
     db.lastUpdated = Date.now();
-    db.version = (db.version || 1) + 1;
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+    db.version = (typeof db.version === 'number' ? db.version : 1) + 1;
+    const json = JSON.stringify(scrubSecrets(db), null, 2);
+    await fsp.writeFile(TMP_FILE, json, 'utf-8');
+    await fsp.rename(TMP_FILE, DB_FILE); // atomik
     return true;
-  } catch (e) {
-    console.error('Error writing db.json:', e);
-    return false;
-  }
+  }).catch((e) => { console.error('Error writing db.json:', e); return false; });
+  writeQueue = run.catch(() => false);
+  return run;
 }
 
 // REST API Endpoints for Cross-Device Synchronization
 
-// 1. Get version & timestamp (lightweight polling)
-app.get('/api/version', (req, res) => {
-  const db = readDb();
-  res.json({
-    version: db.version || 1,
-    lastUpdated: db.lastUpdated || Date.now()
-  });
+app.get('/api/version', async (_req, res) => {
+  const db = await readDb();
+  res.json({ version: db.version || 1, lastUpdated: db.lastUpdated || Date.now() });
 });
 
-// 2. Get full synchronized dataset
-app.get('/api/data', (req, res) => {
-  const db = readDb();
-  res.json(db);
+app.get('/api/data', async (_req, res) => {
+  const db = await readDb();
+  res.json(scrubSecrets(db));
 });
 
-// 3. Update single section (schedule, teachers, questions, settings, etc.)
-app.post('/api/data/update', (req, res) => {
-  const { section, data } = req.body;
-  if (!section) {
-    return res.status(400).json({ error: 'Section required' });
+app.post('/api/data/update', async (req, res) => {
+  const { section, data } = req.body ?? {};
+  if (!section || typeof section !== 'string') return res.status(400).json({ error: 'Section required' });
+  if (BLOCKED_KEYS.has(section)) return res.status(400).json({ error: 'Invalid section' });
+  if (!SYNC_SECTIONS.has(section)) return res.status(400).json({ error: 'Invalid section' });
+  // XAVFSIZLIK: himoyalangan bo'limlar uchun token talab qilinadi (Django backend tavsiya etiladi)
+  if (PROTECTED_SECTIONS.has(section) && !isAuthorized(req)) {
+    return res.status(403).json({ error: 'Forbidden section' });
   }
 
-  const db = readDb();
-  (db as any)[section] = data;
-  writeDb(db);
-
-  res.json({
-    success: true,
-    version: db.version,
-    lastUpdated: db.lastUpdated,
-    section
-  });
+  const db = await readDb();
+  db[section] = scrubSecrets(data);
+  const ok = await writeDb(db);
+  res.json({ success: ok, version: db.version, lastUpdated: db.lastUpdated, section });
 });
 
-// 4. Batch sync initial data if server is empty
-app.post('/api/data/sync', (req, res) => {
+app.post('/api/data/sync', async (req, res) => {
   const clientPayload = req.body || {};
-  const db = readDb();
-
+  const db = await readDb();
   let modified = false;
   const sections = [
-    'settings', 'questions', 'schedule', 'teachers', 
-    'library', 'promos', 'announcements', 'homework', 
-    'quests', 'users', 'teacher_accounts', 'board_rooms'
+    'settings', 'questions', 'schedule', 'teachers',
+    'library', 'promos', 'announcements', 'homework',
+    'quests', 'rooms', 'board_rooms', 'classes', 'notifications',
   ];
-
   for (const s of sections) {
-    // If server does not have this section but client does, store it
-    if ((!(db as any)[s] || (Array.isArray((db as any)[s]) && (db as any)[s].length === 0)) && clientPayload[s]) {
-      (db as any)[s] = clientPayload[s];
+    if ((db[s] === undefined || (Array.isArray(db[s]) && (db[s] as unknown[]).length === 0)) && clientPayload[s]) {
+      db[s] = scrubSecrets(clientPayload[s]);
       modified = true;
     }
   }
-
-  if (modified) {
-    writeDb(db);
-  }
-
-  res.json({
-    success: true,
-    version: db.version,
-    data: db
-  });
+  if (modified) await writeDb(db);
+  const fresh = await readDb();
+  res.json({ success: true, version: fresh.version, data: scrubSecrets(fresh) });
 });
 
-// 5. Cross-device Real-Time Multiplayer Rooms
-app.get('/api/rooms', (req, res) => {
-  const db = readDb();
+app.get('/api/rooms', async (_req, res) => {
+  const db = await readDb();
   res.json({ rooms: db.rooms || [] });
 });
 
-app.post('/api/rooms/sync', (req, res) => {
-  const { rooms } = req.body;
-  if (!Array.isArray(rooms)) {
-    return res.status(400).json({ error: 'Rooms must be array' });
-  }
-  const db = readDb();
-  db.rooms = rooms;
-  writeDb(db);
+app.post('/api/rooms/sync', async (req, res) => {
+  const { rooms } = req.body ?? {};
+  if (!Array.isArray(rooms)) return res.status(400).json({ error: 'Rooms must be array' });
+  const db = await readDb();
+  db.rooms = scrubSecrets(rooms);
+  await writeDb(db);
   res.json({ success: true, count: rooms.length });
 });
+
+function isAuthorized(req: express.Request): boolean {
+  // agar server token sozlangan bo'lsa tekshiramiz; aks holda lokal rejim uchun ochiq
+  const expected = process.env.API_ADMIN_TOKEN;
+  if (!expected) return true;
+  const auth = req.header('authorization') || '';
+  return auth === `Bearer ${expected}`;
+}
 
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {
     const vite = await createViteServer({
-      server: { 
+      server: {
         middlewareMode: true,
         hmr: process.env.DISABLE_HMR !== 'true',
         watch: process.env.DISABLE_HMR === 'true' ? null : {},
@@ -170,13 +169,11 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.resolve(__dirname, 'dist')));
-    app.get('*', (req, res) => {
-      res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
-    });
+    app.get('*', (_req, res) => { res.sendFile(path.resolve(__dirname, 'dist', 'index.html')); });
   }
 
   app.listen(Number(PORT), '0.0.0.0', () => {
-    console.log(`[29-Maktab] Server running on http://0.0.0.0:${PORT} (env: ${process.env.NODE_ENV || 'development'})`);
+    console.log(`[8class] Server running on http://0.0.0.0:${PORT} (env: ${process.env.NODE_ENV || 'development'})`);
   });
 }
 

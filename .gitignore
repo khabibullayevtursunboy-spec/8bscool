@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+# runtime database & secrets
+data/db.json
+data/db.json.tmp
+*.sqlite3
+public/sw.js.tmp

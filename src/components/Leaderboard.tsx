@@ -10,9 +10,18 @@ interface LeaderboardProps {
 
 export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser }) => {
   const [metric, setMetric] = useState<'xp' | 'coins'>('xp');
+  const [scope, setScope] = useState<string>('all'); // 'all' | classId
   const users = StorageService.getUsers();
+  const classes = StorageService.getClasses();
 
-  const sortedUsers = [...users].sort((a, b) => {
+  const scopedUsers = scope === 'all'
+    ? users
+    : users.filter(u => {
+        const cls = classes.find(c => c.id === scope);
+        return cls ? cls.studentIds.includes(u.id) : u.grade === scope;
+      });
+
+  const sortedUsers = [...scopedUsers].sort((a, b) => {
     if (metric === 'xp') return b.xp - a.xp;
     return b.coins - a.coins;
   });
@@ -68,9 +77,19 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser }) => {
           </button>
         </div>
 
-        <span className="text-xs text-slate-500 hidden sm:inline">
-          Jami faol o'quvchilar: {users.length} nafar
-        </span>
+        <div className="flex items-center gap-2">
+          {/* Reyting kengaytmasi: sinf bo'yicha filter */}
+          <select
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+          >
+            <option value="all">Barcha sinflar</option>
+            {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {Array.from(new Set(users.map(u => u.grade).filter(Boolean))).map(g => <option key={g} value={g}>{g}</option>)}
+          </select>
+          <span className="text-xs text-slate-500 hidden sm:inline">{scopedUsers.length} nafar</span>
+        </div>
       </div>
 
       {/* Podium Top 3 */}

@@ -17,8 +17,14 @@ import {
   TeacherAccount,
   BoardGameRoom,
   BoardGameType,
-  BotDifficulty
+  BotDifficulty,
+  SchoolClass,
+  AppNotification
 } from '../types';
+
+// XAVFSIZLIK: parol kodda hardcoded qilinmaydi. Seeded akkaunt paroli env'dan.
+const SEEDED_TEACHER_PASSWORD: string =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_DEFAULT_TEACHER_PASSWORD ?? '';
 
 export const INITIAL_TEACHER_ACCOUNTS: TeacherAccount[] = [
   {
@@ -26,7 +32,7 @@ export const INITIAL_TEACHER_ACCOUNTS: TeacherAccount[] = [
     fullName: 'Tursunboy Habibullayev',
     subject: 'Texnologiya',
     username: 'tursunboy',
-    password: '29maktab',
+    password: SEEDED_TEACHER_PASSWORD,
     createdAt: '2026-10-26'
   },
   {
@@ -34,7 +40,7 @@ export const INITIAL_TEACHER_ACCOUNTS: TeacherAccount[] = [
     fullName: 'Karimova Ziyoda',
     subject: 'Matematika',
     username: 'karimova',
-    password: '29maktab',
+    password: SEEDED_TEACHER_PASSWORD,
     createdAt: '2026-10-26'
   }
 ];
@@ -538,8 +544,19 @@ const KEYS = {
   THEME: 'maktab29_theme_mode_v4',
   TEACHER_ACCOUNTS: 'maktab29_teacher_accounts_v4',
   CURRENT_TEACHER_ID: 'maktab29_current_teacher_id_v4',
-  BOARD_ROOMS: 'maktab29_board_rooms_v4'
+  BOARD_ROOMS: 'maktab29_board_rooms_v4',
+  CLASSES: 'maktab29_classes_v4',
+  NOTIFICATIONS: 'maktab29_notifications_v4',
+  QUEST_PROGRESS: 'maktab29_quest_progress_v4',
+  FAVORITES: 'maktab29_favorites_v4',
+  ANSWER_LOG: 'maktab29_answer_log_v4',
+  AUDIT: 'maktab29_audit_v4'
 };
+
+// API bazaviy manzili: Django (Render) backend yoki lokal server. Bo'sh = nisbiy /api.
+export const API_BASE: string = (
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_URL ?? ''
+).replace(/\/+$/, '');
 
 const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.QUESTIONS]: 'questions',
@@ -549,24 +566,50 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.ANNOUNCEMENTS]: 'announcements',
   [KEYS.LIBRARY]: 'library',
   [KEYS.PROMOS]: 'promos',
-  [KEYS.USERS]: 'users',
   [KEYS.ROOMS]: 'rooms',
   [KEYS.QUESTS]: 'quests',
   [KEYS.HOMEWORK]: 'homework',
-  [KEYS.TEACHER_ACCOUNTS]: 'teacher_accounts',
-  [KEYS.BOARD_ROOMS]: 'board_rooms'
+  [KEYS.BOARD_ROOMS]: 'board_rooms',
+  [KEYS.CLASSES]: 'classes',
+  [KEYS.NOTIFICATIONS]: 'notifications',
+  [KEYS.QUEST_PROGRESS]: 'quest_progress'
 };
 
 let localServerVersion = 0;
 let isPollingStarted = false;
 
+/* ---------- Xavfsizlik: serverga hech qachon parol kabi maxfiy maydonlarni yubormaymiz ---------- */
+const SECRET_FIELDS = ['password', 'password2', 'newPassword', 'oldPassword', '__proto__', 'constructor', 'prototype'];
+
+export function scrubSecrets<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((v) => scrubSecrets(v)) as unknown as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SECRET_FIELDS.includes(k)) continue;
+      out[k] = scrubSecrets(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+function authHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const token = localStorage.getItem('maktab29_jwt_access') || localStorage.getItem('access');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  } catch { /* ignore */ }
+  return headers;
+}
+
 async function checkServerUpdates() {
   try {
-    const res = await fetch('/api/version');
+    const res = await fetch(`${API_BASE}/api/version`, { headers: authHeaders() });
     if (!res.ok) return;
     const info = await res.json();
     if (info.version && info.version > localServerVersion) {
-      const fullRes = await fetch('/api/data');
+      const fullRes = await fetch(`${API_BASE}/api/data`, { headers: authHeaders() });
       if (!fullRes.ok) return;
       const serverData = await fullRes.json();
       localServerVersion = info.version;
@@ -574,7 +617,7 @@ async function checkServerUpdates() {
       let changed = false;
       for (const [key, section] of Object.entries(KEY_TO_SECTION_MAP)) {
         if (serverData[section] !== undefined) {
-          localStorage.setItem(key, JSON.stringify(serverData[section]));
+          localStorage.setItem(key, JSON.stringify(scrubSecrets(serverData[section])));
           changed = true;
         }
       }
@@ -595,14 +638,14 @@ async function syncInitialToServer() {
       const raw = localStorage.getItem(key);
       if (raw) {
         try {
-          payload[section] = JSON.parse(raw);
+          payload[section] = scrubSecrets(JSON.parse(raw));
         } catch {}
       }
     }
 
-    const res = await fetch('/api/data/sync', {
+    const res = await fetch(`${API_BASE}/api/data/sync`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify(payload)
     });
 
@@ -617,10 +660,10 @@ async function syncInitialToServer() {
           const val = resData.data[section];
           if (val !== undefined) {
             if (Array.isArray(val) && val.length > 0) {
-              localStorage.setItem(key, JSON.stringify(val));
+              localStorage.setItem(key, JSON.stringify(scrubSecrets(val)));
               changed = true;
             } else if (val && !Array.isArray(val)) {
-              localStorage.setItem(key, JSON.stringify(val));
+              localStorage.setItem(key, JSON.stringify(scrubSecrets(val)));
               changed = true;
             }
           }
@@ -655,13 +698,13 @@ function setStorage<T>(key: string, value: T): void {
       channel.close();
     }
 
-    // Persist to Express backend so changes apply across all devices!
+    // Persist to backend so changes apply across all devices! (maxfiy maydonlar scrub qilinadi)
     const section = KEY_TO_SECTION_MAP[key];
     if (section && typeof window !== 'undefined') {
-      fetch('/api/data/update', {
+      fetch(`${API_BASE}/api/data/update`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ section, data: value })
+        headers: authHeaders(),
+        body: JSON.stringify({ section, data: scrubSecrets(value) })
       })
       .then(r => r.json())
       .then(d => {
@@ -674,6 +717,13 @@ function setStorage<T>(key: string, value: T): void {
   } catch (e) {
     console.error('Storage write error:', e);
   }
+}
+
+export function genInviteCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return s;
 }
 
 export function calculateLevel(xp: number): number {
@@ -691,9 +741,14 @@ export function calculateLevel(xp: number): number {
  * Shuffles options for any question so that the correct answer is randomly distributed!
  */
 export function shuffleQuestionOptions(q: TestQuestion): TestQuestion {
-  const correctOptionText = q.options[q.correctIndex];
-  const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
-  const newCorrectIndex = shuffledOptions.indexOf(correctOptionText);
+  // Fisher-Yates + to'g'ri javobni INDEKS bo'yicha kuzatish (bir xil matndagi variantlarda ham to'g'ri)
+  const order = q.options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const shuffledOptions = order.map((i) => q.options[i]);
+  const newCorrectIndex = order.indexOf(q.correctIndex);
 
   return {
     ...q,
@@ -702,8 +757,23 @@ export function shuffleQuestionOptions(q: TestQuestion): TestQuestion {
   };
 }
 
+export const SCHEMA_VERSION = 5;
+
+// ================= MIGRATION =================
+export function migrate() {
+  try {
+    const key = 'maktab29_schema_version';
+    const cur = Number(localStorage.getItem(key) || '0');
+    if (cur >= SCHEMA_VERSION) return;
+    // v4 -> v5: eski global `completed` quests'ni per-user progress uchun saqlab qo'yamiz (non-destructive)
+    // eski kalitlar (v4) o'zgartirilmaydi; faqat schema belgilanadi.
+    localStorage.setItem(key, String(SCHEMA_VERSION));
+  } catch { /* ignore */ }
+}
+
 export const StorageService = {
   init() {
+    migrate();
     if (!localStorage.getItem(KEYS.USERS)) {
       setStorage(KEYS.USERS, []);
     }
@@ -1207,27 +1277,56 @@ export const StorageService = {
     this.saveLibraryBooks(list);
   },
 
-  // HOMEWORK
+  // HOMEWORK (per-o'quvchi holat + topshiriq + baho)
   getHomework(): HomeworkItem[] {
     return getStorage<HomeworkItem[]>(KEYS.HOMEWORK, INITIAL_HOMEWORK);
   },
 
-  toggleHomework(id: string): HomeworkItem[] {
+  getHomeworkForUser(userId?: string, classIds?: string[]): HomeworkItem[] {
+    const list = this.getHomework();
+    let ids = classIds;
+    if (ids === undefined && userId) {
+      ids = this.getClassesForUser(userId).map(c => c.id);
+    }
+    if (!ids || ids.length === 0) return list; // sinfga bog'lanmagan vazifalar + umumiy
+    return list.filter(h => !h.classId || ids!.includes(h.classId));
+  },
+
+  // eski API: global toggle + per-user completedBy. userId berilsa per-user.
+  toggleHomework(id: string, userId?: string): HomeworkItem[] {
     const list = this.getHomework();
     const item = list.find(h => h.id === id);
     if (item) {
-      item.completed = !item.completed;
+      if (userId) {
+        const set = new Set(item.completedBy || []);
+        if (set.has(userId)) set.delete(userId); else set.add(userId);
+        item.completedBy = Array.from(set);
+        item.completed = set.size > 0; // orqaga moslik
+      } else {
+        item.completed = !item.completed;
+      }
       setStorage(KEYS.HOMEWORK, list);
     }
     return list;
+  },
+
+  isHomeworkDoneBy(h: HomeworkItem, userId?: string): boolean {
+    if (userId && h.completedBy && h.completedBy.includes(userId)) return true;
+    if (userId && h.submissions && h.submissions.some(s => s.userId === userId && s.status !== 'todo')) return true;
+    if (!userId) return h.completed;
+    return false;
   },
 
   addHomework(hw: Omit<HomeworkItem, 'id' | 'completed'>): HomeworkItem {
     const list = this.getHomework();
     const newItem: HomeworkItem = {
       ...hw,
-      id: 'hw_' + Date.now(),
-      completed: false
+      id: 'hw_' + Date.now() + Math.random().toString(36).slice(2, 5),
+      completed: false,
+      completedBy: [],
+      submissions: [],
+      createdAt: hw.createdAt || new Date().toISOString(),
+      maxScore: hw.maxScore ?? 100
     };
     list.unshift(newItem);
     setStorage(KEYS.HOMEWORK, list);
@@ -1239,43 +1338,134 @@ export const StorageService = {
     setStorage(KEYS.HOMEWORK, list);
   },
 
-  // QUESTS WITH REAL CONDITION CHECK
-  getQuests(): DailyQuest[] {
-    return getStorage<DailyQuest[]>(KEYS.QUESTS, INITIAL_QUESTS);
+  // --- O'quvchi topshirish (submission) ---
+  submitHomework(id: string, userId: string, payload: { content?: string; attachmentUrl?: string; userName?: string }): HomeworkItem | null {
+    const list = this.getHomework();
+    const item = list.find(h => h.id === id);
+    if (!item) return null;
+    const subs = item.submissions || [];
+    const existing = subs.find(s => s.userId === userId);
+    const sub = {
+      id: existing?.id || ('sub_' + Date.now()),
+      userId,
+      userName: payload.userName,
+      content: payload.content,
+      attachmentUrl: payload.attachmentUrl,
+      submittedAt: new Date().toISOString(),
+      status: 'submitted' as const,
+      score: existing?.score,
+      feedback: existing?.feedback
+    };
+    item.submissions = existing ? subs.map(s => (s.userId === userId ? sub : s)) : [...subs, sub];
+    // per-user completed
+    const set = new Set(item.completedBy || []);
+    set.add(userId);
+    item.completedBy = Array.from(set);
+    setStorage(KEYS.HOMEWORK, list);
+    this.addNotification({
+      title: 'Vazifa topshirildi',
+      body: `${payload.userName || 'O‘quvchi'}: "${item.task.slice(0, 50)}"`,
+      type: 'homework',
+      userId: item.teacherId,
+      link: 'homework'
+    });
+    return item;
+  },
+
+  // --- Ustoz baholash ---
+  gradeHomework(id: string, userId: string, score: number, feedback?: string): HomeworkItem | null {
+    const list = this.getHomework();
+    const item = list.find(h => h.id === id);
+    if (!item) return null;
+    const subs = item.submissions || [];
+    item.submissions = subs.map(s => (s.userId === userId
+      ? { ...s, status: 'graded' as const, score, feedback, gradedAt: new Date().toISOString() }
+      : s));
+    setStorage(KEYS.HOMEWORK, list);
+    this.addNotification({
+      title: 'Vazifangiz baholandi',
+      body: `${item.task.slice(0, 50)} — ${score}/${item.maxScore ?? 100}`,
+      type: 'grade',
+      userId,
+      link: 'homework'
+    });
+    return item;
+  },
+
+  homeworkStats(h: HomeworkItem): { submitted: number; graded: number; completed: number } {
+    const subs = h.submissions || [];
+    return {
+      submitted: subs.filter(s => s.status !== 'todo').length,
+      graded: subs.filter(s => s.status === 'graded').length,
+      completed: (h.completedBy || []).length
+    };
+  },
+
+  // QUESTS WITH REAL CONDITION CHECK (per-o'quvchi + kunlik reset)
+  getQuests(userId?: string): DailyQuest[] {
+    const defs = getStorage<DailyQuest[]>(KEYS.QUESTS, INITIAL_QUESTS);
+    const today = new Date().toISOString().split('T')[0];
+    const progress = userId ? this.getQuestProgress(userId) : {};
+    // global eski `completed` maydonini e'tiborga olmaymiz; per-user bugungi holatni qaytaramiz
+    return defs.map(q => ({ ...q, completed: !!progress[q.id] && progress[q.id].claimedAt === today }));
+  },
+
+  getQuestProgress(userId: string): Record<string, { claimedAt: string }> {
+    const all = getStorage<Record<string, Record<string, { claimedAt: string }>>>(KEYS.QUEST_PROGRESS, {});
+    return all[userId] || {};
+  },
+
+  isQuestClaimedToday(userId: string, questId: string): boolean {
+    const today = new Date().toISOString().split('T')[0];
+    const p = this.getQuestProgress(userId)[questId];
+    return !!p && p.claimedAt === today;
   },
 
   canClaimQuest(quest: DailyQuest, user: User, homeworkList: HomeworkItem[]): { canClaim: boolean; reason?: string } {
-    if (quest.completed) {
-      return { canClaim: false, reason: 'Ushbu missiya allaqachon bajarilgan.' };
+    if (this.isQuestClaimedToday(user.id, quest.id) || quest.completed) {
+      return { canClaim: false, reason: 'Ushbu missiya bugun allaqachon bajarilgan.' };
     }
 
     if (quest.type === 'duel') {
       if ((user.stats?.duelsWon || 0) < 1) {
-        return { 
-          canClaim: false, 
-          reason: 'Shart bajarilmagan: 1v1 viktorina duelida kamida 1 marta g\'alaba qozonishingiz kerak!' 
+        return {
+          canClaim: false,
+          reason: 'Shart bajarilmagan: 1v1 viktorina duelida kamida 1 marta g\'alaba qozonishingiz kerak!'
         };
       }
     } else if (quest.type === 'math') {
       if ((user.stats?.mathHighStreak || 0) < 5) {
-        return { 
-          canClaim: false, 
-          reason: 'Shart bajarilmagan: Arifmetika poygasida ketma-ket kamida 5 ta to\'g\'ri javob (streak) to\'plashingiz kerak!' 
+        return {
+          canClaim: false,
+          reason: 'Shart bajarilmagan: Arifmetika poygasida ketma-ket kamida 5 ta to\'g\'ri javob (streak) to\'plashingiz kerak!'
         };
       }
-    } else if (quest.type === 'chess' || quest.type === 'homework') {
-      if ((user.stats?.boardGamesWon || 0) < 1 && (!homeworkList || !homeworkList.some(h => h.completed))) {
-        return { 
-          canClaim: false, 
-          reason: 'Shart bajarilmagan: Shaxmat yoki Shashka o\'yinida kamida 1 marta g\'alaba qozonishingiz kerak!' 
+    } else if (quest.type === 'chess') {
+      if ((user.stats?.boardGamesWon || 0) < 1) {
+        return {
+          canClaim: false,
+          reason: 'Shart bajarilmagan: Shaxmat yoki Shashka o\'yinida kamida 1 marta g\'alaba qozonishingiz kerak!'
+        };
+      }
+    } else if (quest.type === 'homework') {
+      const done = (homeworkList || []).some(h => this.isHomeworkDoneBy(h, user.id));
+      if (!done) {
+        return {
+          canClaim: false,
+          reason: 'Shart bajarilmagan: Kamida bitta uy vazifasini bajarib topshiring!'
         };
       }
     } else if (quest.type === 'review') {
       if ((user.stats?.reviewsGiven || 0) < 1) {
-        return { 
-          canClaim: false, 
-          reason: 'Shart bajarilmagan: O\'qituvchilar bo\'limida kamida 1 ta ustozga xolis baho qoldirishingiz kerak!' 
+        return {
+          canClaim: false,
+          reason: 'Shart bajarilmagan: O\'qituvchilar bo\'limida kamida 1 ta ustozga xolis baho qoldirishingiz kerak!'
         };
+      }
+    } else if (quest.type === 'book') {
+      const read = getStorage<string[]>(KEYS.FAVORITES, []);
+      if (read.length < 1 && (user.stats?.testsCompleted || 0) < 1) {
+        return { canClaim: false, reason: 'Shart bajarilmagan: Kamida bitta kitobni o\'qing!' };
       }
     }
 
@@ -1283,7 +1473,7 @@ export const StorageService = {
   },
 
   claimQuest(questId: string, user: User, homeworkList: HomeworkItem[]): { success: boolean; message: string } {
-    const quests = this.getQuests();
+    const quests = this.getQuests(user.id);
     const q = quests.find(item => item.id === questId);
     if (!q) return { success: false, message: 'Missiya topilmadi.' };
 
@@ -1292,8 +1482,11 @@ export const StorageService = {
       return { success: false, message: check.reason || 'Shartlar bajarilmagan!' };
     }
 
-    q.completed = true;
-    setStorage(KEYS.QUESTS, quests);
+    // per-o'quvchi + kunlik reset
+    const today = new Date().toISOString().split('T')[0];
+    const all = getStorage<Record<string, Record<string, { claimedAt: string }>>>(KEYS.QUEST_PROGRESS, {});
+    all[user.id] = { ...(all[user.id] || {}), [questId]: { claimedAt: today } };
+    setStorage(KEYS.QUEST_PROGRESS, all);
 
     // Update stats & currency
     const users = this.getUsers();
@@ -1304,9 +1497,9 @@ export const StorageService = {
     }
 
     this.addCoinsAndXp(user.id, q.rewardCoins, q.rewardXp);
-    return { 
-      success: true, 
-      message: `Ajoyib! Missiya tasdiqlandi: +${q.rewardCoins} Coin va +${q.rewardXp} XP hisobingizga qo'shildi!` 
+    return {
+      success: true,
+      message: `Ajoyib! Missiya tasdiqlandi: +${q.rewardCoins} Coin va +${q.rewardXp} XP hisobingizga qo'shildi!`
     };
   },
 
@@ -1345,9 +1538,11 @@ export const StorageService = {
       const users = this.getUsers();
       const user = users.find(u => u.id === userId);
       if (user) {
-        user.stats.reviewsGiven += 1;
-        this.addCoinsAndXp(userId, 50, 40, 'odobli_tahlilchi');
+        if (!user.stats) user.stats = { duelsWon: 0, duelsPlayed: 0, testsCompleted: 0, reviewsGiven: 0, mathHighStreak: 0, questsCompleted: 0 };
+        user.stats.reviewsGiven = (user.stats.reviewsGiven || 0) + 1;
+        this.saveUsers(users); // BUG FIX: reviewsGiven saqlanishi shart
       }
+      this.addCoinsAndXp(userId, 50, 40, 'odobli_tahlilchi');
     }
 
     return newRev;
@@ -1443,6 +1638,7 @@ export const StorageService = {
     };
     list.unshift(newAnn);
     this.saveAnnouncements(list);
+    this.addNotification({ title: newAnn.title, body: newAnn.content.slice(0, 80), type: 'announcement', link: 'home' });
     return newAnn;
   },
 
@@ -1529,9 +1725,10 @@ export const StorageService = {
   loginTeacher(username: string, password: string): { success: boolean; message: string; teacher?: TeacherAccount } {
     const cleanU = username.trim().toLowerCase();
     const accounts = this.getTeacherAccounts();
-    const teacher = accounts.find(a => 
-      a.username.toLowerCase() === cleanU && 
-      (a.password ? a.password === password : true)
+    // XAVFSIZLIK: parolsiz akkauntga kirish rad etiladi (avvalgi `: true` olib tashlandi)
+    const teacher = accounts.find(a =>
+      a.username.toLowerCase() === cleanU &&
+      !!a.password && a.password === password
     );
     if (!teacher) {
       return { success: false, message: "O'qituvchi logini yoki paroli noto'g'ri!" };
@@ -1634,5 +1831,172 @@ export const StorageService = {
       xpEarned: reward.xp,
       streak
     };
+  },
+
+  // ================= SINF BOSHQARUVI (classes) =================
+  getClasses(): SchoolClass[] {
+    return getStorage<SchoolClass[]>(KEYS.CLASSES, []);
+  },
+  saveClasses(classes: SchoolClass[]) { setStorage(KEYS.CLASSES, classes); },
+  getClass(id: string): SchoolClass | null {
+    return this.getClasses().find(c => c.id === id) || null;
+  },
+  getClassesForUser(userId: string): SchoolClass[] {
+    return this.getClasses().filter(c => c.studentIds.includes(userId) || c.teacherIds.includes(userId));
+  },
+  createClass(name: string, createdByTeacherId?: string, grade?: string): SchoolClass {
+    const list = this.getClasses();
+    const cls: SchoolClass = {
+      id: 'class_' + Date.now() + Math.random().toString(36).slice(2, 5),
+      name: name.trim(),
+      grade,
+      inviteCode: genInviteCode(),
+      teacherIds: createdByTeacherId ? [createdByTeacherId] : [],
+      studentIds: [],
+      createdAt: new Date().toISOString()
+    };
+    list.push(cls);
+    this.saveClasses(list);
+    return cls;
+  },
+  updateClass(updated: SchoolClass) {
+    const list = this.getClasses().map(c => (c.id === updated.id ? updated : c));
+    this.saveClasses(list);
+  },
+  deleteClass(id: string) {
+    this.saveClasses(this.getClasses().filter(c => c.id !== id));
+  },
+  joinClassByCode(userId: string, code: string): { success: boolean; message: string; cls?: SchoolClass } {
+    const clean = code.trim().toUpperCase();
+    const list = this.getClasses();
+    const cls = list.find(c => c.inviteCode.toUpperCase() === clean);
+    if (!cls) return { success: false, message: 'Bunday sinf kodi topilmadi!' };
+    if (!cls.studentIds.includes(userId)) cls.studentIds.push(userId);
+    this.saveClasses(list);
+    // foydalanuvchi grade ni sinfga moslash
+    const users = this.getUsers();
+    const u = users.find(x => x.id === userId);
+    if (u && cls.name) { u.grade = cls.name; this.saveUsers(users); }
+    return { success: true, message: `Sinfga qo'shildingiz: ${cls.name}`, cls };
+  },
+  removeStudentFromClass(classId: string, userId: string) {
+    const list = this.getClasses();
+    const cls = list.find(c => c.id === classId);
+    if (cls) { cls.studentIds = cls.studentIds.filter(s => s !== userId); this.saveClasses(list); }
+  },
+  regenerateInviteCode(classId: string): string | null {
+    const list = this.getClasses();
+    const cls = list.find(c => c.id === classId);
+    if (!cls) return null;
+    cls.inviteCode = genInviteCode();
+    this.saveClasses(list);
+    return cls.inviteCode;
+  },
+
+  // ================= BILDIRISHNOMALAR (notifications) =================
+  getNotifications(userId?: string): AppNotification[] {
+    const list = getStorage<AppNotification[]>(KEYS.NOTIFICATIONS, []);
+    const now = new Date().toISOString();
+    const filtered = (userId
+      ? list.filter(n => !n.userId || n.userId === userId)
+      : list
+    ).filter(n => n.createdAt <= now); // rejalashtirilgan bildirishnomalar hali ko'rsatilmaydi
+    return filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
+  unreadCount(userId?: string): number {
+    return this.getNotifications(userId).filter(n => !n.read).length;
+  },
+  addNotification(n: Omit<AppNotification, 'id' | 'read' | 'createdAt'> & Partial<Pick<AppNotification, 'read' | 'createdAt'>>): AppNotification {
+    const list = getStorage<AppNotification[]>(KEYS.NOTIFICATIONS, []);
+    const item: AppNotification = {
+      ...n,
+      id: 'notif_' + Date.now() + Math.random().toString(36).slice(2, 5),
+      read: n.read ?? false,
+      createdAt: n.createdAt || new Date().toISOString()
+    };
+    list.unshift(item);
+    // oxirgi 200 ta saqlanadi
+    setStorage(KEYS.NOTIFICATIONS, list.slice(0, 200));
+    return item;
+  },
+  markNotificationRead(id: string) {
+    const list = getStorage<AppNotification[]>(KEYS.NOTIFICATIONS, []);
+    const item = list.find(n => n.id === id);
+    if (item) { item.read = true; setStorage(KEYS.NOTIFICATIONS, list); }
+  },
+  markAllNotificationsRead(userId?: string) {
+    const list = getStorage<AppNotification[]>(KEYS.NOTIFICATIONS, []);
+    for (const n of list) {
+      if (!userId || !n.userId || n.userId === userId) n.read = true;
+    }
+    setStorage(KEYS.NOTIFICATIONS, list);
+  },
+
+  // ================= KUTUBXONA kengaytmalari =================
+  getFavorites(userId: string): string[] {
+    const all = getStorage<Record<string, string[]>>(KEYS.FAVORITES, {});
+    return all[userId] || [];
+  },
+  toggleFavorite(userId: string, bookId: string): string[] {
+    const all = getStorage<Record<string, string[]>>(KEYS.FAVORITES, {});
+    const set = new Set(all[userId] || []);
+    if (set.has(bookId)) set.delete(bookId); else set.add(bookId);
+    all[userId] = Array.from(set);
+    setStorage(KEYS.FAVORITES, all);
+    return all[userId];
+  },
+
+  // ================= ANALYTICS: javoblar logi =================
+  logAnswer(entry: { userId?: string; subject?: string; correct: boolean; source?: string }) {
+    const key = (KEYS as Record<string, string>).ANSWER_LOG;
+    const list = getStorage<Array<{ at: string; userId?: string; subject?: string; correct: boolean; source?: string }>>(key, []);
+    list.push({ at: new Date().toISOString(), ...entry });
+    // oxirgi 1000 ta
+    try { localStorage.setItem(key, JSON.stringify(list.slice(-1000))); } catch { /* ignore */ }
+  },
+  getAnswerLog(userId?: string) {
+    const key = (KEYS as Record<string, string>).ANSWER_LOG;
+    const list = getStorage<Array<{ at: string; userId?: string; subject?: string; correct: boolean; source?: string }>>(key, []);
+    return userId ? list.filter(a => a.userId === userId) : list;
+  },
+
+  // ================= AUDIT LOG =================
+  audit(action: string, detail?: string, actor?: string) {
+    const key = (KEYS as Record<string, string>).AUDIT;
+    const list = getStorage<Array<{ at: string; action: string; detail?: string; actor?: string }>>(key, []);
+    list.unshift({ at: new Date().toISOString(), action, detail, actor });
+    try { localStorage.setItem(key, JSON.stringify(list.slice(0, 500))); } catch { /* ignore */ }
+  },
+  getAudit() {
+    const key = (KEYS as Record<string, string>).AUDIT;
+    return getStorage<Array<{ at: string; action: string; detail?: string; actor?: string }>>(key, []);
+  },
+
+  // ================= BACKUP / RESTORE =================
+  exportAll(): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(KEYS)) {
+      const k = (KEYS as Record<string, string>)[key];
+      const raw = localStorage.getItem(k);
+      if (raw !== null) {
+        try { out[k] = scrubSecrets(JSON.parse(raw)); } catch { out[k] = raw; }
+      }
+    }
+    return { app: '8class', exportedAt: new Date().toISOString(), data: out };
+  },
+  importAll(payload: { data?: Record<string, unknown> } | Record<string, unknown>): { success: boolean; message: string } {
+    try {
+      const data = (payload as { data?: Record<string, unknown> }).data ?? payload;
+      if (!data || typeof data !== 'object') return { success: false, message: "Noto'g'ri fayl" };
+      for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+        if (k === (KEYS as Record<string, string>).THEME) continue;
+        localStorage.setItem(k, JSON.stringify(scrubSecrets(v)));
+      }
+      window.dispatchEvent(new Event('storage'));
+      window.dispatchEvent(new Event('admin_data_updated'));
+      return { success: true, message: 'Ma\'lumotlar tiklandi.' };
+    } catch {
+      return { success: false, message: 'Tiklashda xatolik' };
+    }
   }
 };

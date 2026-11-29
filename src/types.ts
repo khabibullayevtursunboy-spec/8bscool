@@ -69,6 +69,13 @@ export interface TestQuestion {
   correctIndex: number;
   explanation: string;
   points: number;
+  // --- savol banki kengaytmalari ---
+  difficulty?: 'easy' | 'medium' | 'hard';
+  tags?: string[];
+  imageUrl?: string;
+  draft?: boolean;      // draft/publish
+  answeredCount?: number;
+  correctCount?: number;
 }
 
 export interface PromoCode {
@@ -130,12 +137,37 @@ export interface SiteSettings {
   footerText: string;
 }
 
+export type HomeworkStatus = 'todo' | 'submitted' | 'graded';
+
+export interface HomeworkSubmission {
+  id: string;
+  userId: string;
+  userName?: string;
+  content?: string;       // o'quvchi javob matni
+  attachmentUrl?: string; // biriktirilgan fayl/havola
+  submittedAt: string;    // ISO
+  status: HomeworkStatus;
+  score?: number;         // ustoz bahosi (0..maxScore)
+  feedback?: string;      // ustoz izohi
+  gradedAt?: string;
+}
+
 export interface HomeworkItem {
   id: string;
   subject: Subject;
   task: string;
   dueDate: string;
-  completed: boolean;
+  completed: boolean;                 // eski maydon (orqaga moslik); per-o'quvchi holat completedBy da
+  // --- kengaytmalar ---
+  description?: string;
+  classId?: string;                   // qaysi sinfga berilgan
+  teacherId?: string;                 // vazifani bergan ustoz
+  createdBy?: string;
+  createdAt?: string;
+  attachmentUrl?: string;             // ustoz biriktirgan material
+  maxScore?: number;                  // maksimal ball (default 100)
+  completedBy?: string[];             // per-o'quvchi bajarilgan (userId)
+  submissions?: HomeworkSubmission[]; // o'quvchi topshiriqlari
 }
 
 export interface LibraryBook {
@@ -149,6 +181,23 @@ export interface LibraryBook {
   readTime: string;
   fileUrl?: string; // Elektron kitob / PDF havolasi
   content?: string; // Elektron konspekt yoki boblar matni
+  // --- kengaytmalar ---
+  coverUrl?: string;
+  type?: 'book' | 'pdf' | 'video' | 'link' | 'note';
+  tags?: string[];
+  addedAt?: string;
+  downloads?: number;
+  readCount?: number;
+}
+
+export interface SchoolClass {
+  id: string;
+  name: string;          // masalan "8-B"
+  grade?: string;        // "8"
+  inviteCode: string;    // o'quvchi qo'shilish kodi
+  teacherIds: string[];  // ustoz akkaunt idlari
+  studentIds: string[];  // o'quvchi idlari
+  createdAt: string;
 }
 
 export type BoardGameType = 'chess' | 'checkers';
@@ -199,6 +248,25 @@ export interface LessonScheduleItem {
   subject: string;
   room: string;
   teacher: string;
+  // --- kengaytmalar ---
+  classId?: string;    // qaysi sinf
+  date?: string;       // aniq sana (YYYY-MM-DD), bo'lsa haftalik shablondan ustun
+  notes?: string;
+  homeworkId?: string; // shu darsga bog'langan vazifa
+}
+
+export type NotificationType = 'homework' | 'grade' | 'announcement' | 'quest' | 'schedule' | 'system';
+
+export interface AppNotification {
+  id: string;
+  userId?: string;     // kimga (bo'sh = hammaga)
+  classId?: string;    // sinfga
+  title: string;
+  body: string;
+  type: NotificationType;
+  read: boolean;
+  createdAt: string;   // ISO
+  link?: string;       // tab kaliti
 }
 
 export interface RealGameRoom {

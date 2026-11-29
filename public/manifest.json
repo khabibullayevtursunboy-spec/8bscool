@@ -1,0 +1,16 @@
+{
+  "name": "8class — 8-Sinf Ta'lim & Multiplayer",
+  "short_name": "8class",
+  "description": "8-sinf uchun interaktiv ta'lim, uy vazifalari, multiplayer viktorinalar va o'yinlar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "uz",
+  "icons": [
+    { "src": "/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

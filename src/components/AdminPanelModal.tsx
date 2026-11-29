@@ -355,7 +355,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   Maxfiy Admin Boshqaruv Paneli
                 </h3>
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-red-500/20 text-red-300 border border-red-500/30 font-bold">
-                  KOD: 29maktab
+                  KOD: admin paroli (VITE_ADMIN_PASSWORD)
                 </span>
               </div>
               <p className="text-xs text-slate-400">

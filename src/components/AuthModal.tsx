@@ -42,8 +42,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
     const users = StorageService.getUsers();
     const user = users.find(
-      u => u.username.toLowerCase() === loginUsername.trim().toLowerCase() && 
-           (u.password ? u.password === loginPassword : true)
+      u => u.username.toLowerCase() === loginUsername.trim().toLowerCase() &&
+           !!u.password && u.password === loginPassword
     );
 
     if (!user) {

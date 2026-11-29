@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { SiteSettings } from '../types';
+import { checkAdminPassword } from '../services/adminAuth';
 import { Shield, KeyRound, X } from 'lucide-react';
 
 interface FooterProps {
@@ -40,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onAdminUnlocked, setAc
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === '29maktab') {
+    if (checkAdminPassword(passwordInput)) {
       setShowPasswordModal(false);
       setPasswordInput('');
       setPasswordError(false);

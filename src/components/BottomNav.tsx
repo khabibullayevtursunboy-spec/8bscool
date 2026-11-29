@@ -25,6 +25,10 @@ import {
   Search,
   Box,
   ArrowUpRight,
+  Calendar,
+  Users,
+  TrendingUp,
+  Bell,
   type LucideIcon
 } from 'lucide-react';
 
@@ -43,7 +47,13 @@ export type TabKey =
   | 'quests'
   | 'historypuzzle'
   | 'wordrace'
-  | 'maze';
+  | 'maze'
+  | 'snake'
+  | 'homework'
+  | 'schedule'
+  | 'notifications'
+  | 'classes'
+  | 'progress';
 
 interface BottomNavProps {
   activeTab: TabKey;
@@ -92,6 +102,11 @@ const CATEGORIES: Array<{ title: string; items: Tile[] }> = [
       { key: 'library', label: 'Raqamli kutubxona', desc: 'Kitoblar va qo‘llanmalar', icon: BookOpen, g: ['#059669', '#2dd4bf'] },
       { key: 'pomodoro', label: 'Pomodoro timer', desc: 'Vaqtni samarali boshqaring', icon: Timer, g: ['#e11d48', '#f472b6'] },
       { key: 'teachers', label: 'Ustozlar', desc: 'Ustozlarni baholash', icon: Star, g: ['#9333ea', '#d946ef'] },
+      { key: 'homework', label: 'Uy vazifasi', desc: 'Vazifalar va topshiriqlar', icon: ClipboardList, g: ['#4f46e5', '#7c3aed'], tag: 'YANGI' },
+      { key: 'schedule', label: 'Dars jadvali', desc: 'Haftalik jadval', icon: Calendar, g: ['#0d9488', '#06b6d4'] },
+      { key: 'classes', label: 'Sinflar', desc: 'Sinf boshqaruvi', icon: Users, g: ['#16a34a', '#22c55e'] },
+      { key: 'progress', label: 'Progress', desc: 'O‘z rivojlanishingiz', icon: TrendingUp, g: ['#e11d48', '#f43f5e'] },
+      { key: 'notifications', label: 'Bildirishnomalar', desc: 'Yangiliklar', icon: Bell, g: ['#f59e0b', '#ef4444'] },
       { key: 'leaderboard', label: 'Reyting', desc: 'Eng kuchlilar ro‘yxati', icon: Trophy, g: ['#0891b2', '#6366f1'] },
       { key: 'quests', label: 'Do‘kon & missiyalar', desc: 'Mukofot va topshiriqlar', icon: ShoppingBag, g: ['#0ea5e9', '#22d3ee'] }
     ]

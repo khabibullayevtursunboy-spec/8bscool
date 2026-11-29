@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LibraryBook, Subject } from '../types';
+import { LibraryBook, Subject, User } from '../types';
 import { StorageService } from '../services/storage';
 import { 
   BookOpen, 
@@ -14,11 +14,17 @@ import {
   Filter
 } from 'lucide-react';
 
-export const DigitalLibrary: React.FC = () => {
+export const DigitalLibrary: React.FC<{ currentUser?: User | null }> = ({ currentUser }) => {
   const [books, setBooks] = useState<LibraryBook[]>(StorageService.getLibraryBooks());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [readingBook, setReadingBook] = useState<LibraryBook | null>(null);
+  const [favOnly, setFavOnly] = useState(false);
+  const [favs, setFavs] = useState<string[]>(currentUser ? StorageService.getFavorites(currentUser.id) : []);
+  const toggleFav = (id: string) => {
+    if (!currentUser) return;
+    setFavs(StorageService.toggleFavorite(currentUser.id, id));
+  };
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -39,7 +45,9 @@ export const DigitalLibrary: React.FC = () => {
                           b.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           b.summary.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesSub = selectedSubject === 'all' || b.subject === selectedSubject;
-    return matchesSearch && matchesSub;
+    const matchesFav = !favOnly || favs.includes(b.id);
+    const matchesTag = (b.tags || []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    return (matchesSearch || matchesTag) && matchesSub && matchesFav;
   });
 
   return (
@@ -75,6 +83,9 @@ export const DigitalLibrary: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 custom-scrollbar">
+          {currentUser && (
+            <button type="button" onClick={() => setFavOnly(v => !v)} className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${favOnly ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60'}`}>★ Sevimlilar</button>
+          )}
           {subjects.map((sub) => (
             <button
               key={sub}
@@ -148,6 +159,15 @@ export const DigitalLibrary: React.FC = () => {
                   <Eye className="w-4 h-4" />
                   <span>Elektron o'qish</span>
                 </button>
+                {currentUser && (
+                  <button
+                    onClick={() => toggleFav(book.id)}
+                    title="Sevimli"
+                    className={`p-2.5 rounded-xl border transition-all active:scale-95 ${favs.includes(book.id) ? 'bg-amber-500/20 border-amber-500/40 text-amber-600' : 'border-slate-200 dark:border-slate-700 text-slate-500'}`}
+                  >
+                    <BookMarked className="w-4 h-4" />
+                  </button>
+                )}
 
                 {book.fileUrl && (
                   <a
