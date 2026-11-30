@@ -3,6 +3,7 @@ import { User } from '../types';
 import { StorageService } from '../services/storage';
 import { checkAdminPassword } from '../services/adminAuth';
 import { getViewMode, setViewMode } from '../services/desktopMode';
+import { applyGraphics, getGraphicsQuality, setGraphicsQuality, effectiveGfx, type GfxQuality } from '../services/graphics';
 import { getLang, setLang } from '../i18n';
 import { 
   X, 
@@ -35,7 +36,7 @@ function animOn(): boolean { try { return localStorage.getItem(ANIM_KEY) !== 'of
 function toggleAnimations() {
   const next = animOn() ? 'off' : 'on';
   try { localStorage.setItem(ANIM_KEY, next); } catch { /* ignore */ }
-  document.documentElement.classList.toggle('no-anim', next === 'off');
+  applyGraphics(); // no-anim = animOff || gfx-low
 }
 function setFontScale(scale: number) { document.documentElement.style.fontSize = `${scale * 100}%`; try { localStorage.setItem('maktab29_font_scale', String(scale)); } catch { /* ignore */ } }
 
@@ -61,6 +62,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Promocode state
   const [promoInput, setPromoInput] = useState('');
   const [promoMsg, setPromoMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [gfx, setGfx] = useState<GfxQuality>(getGraphicsQuality());
 
   // Hidden admin click counter on "Made in Tursunboy"
   const [clickCount, setClickCount] = useState(0);
@@ -302,6 +304,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <select value={getLang()} onChange={(e) => { setLang(e.target.value as 'uz' | 'ru' | 'en'); }} className="px-2 py-1 rounded-lg bg-slate-800 text-slate-200">
               <option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option>
             </select>
+          </div>
+
+          {/* GRAFIKA SIFATI — kuchsiz telefon uchun soddalashtirish + tiklash */}
+          <div className="pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="text-slate-300 font-bold">Grafika sifati</span>
+              <span className="text-[10px] text-slate-500">{gfx === 'auto' ? `Avtomatik (${effectiveGfx() === 'low' ? 'past' : 'yuqori'})` : gfx === 'low' ? 'Past (sodda)' : 'Yuqori (asl)'}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 text-xs">
+              <button type="button" onClick={() => { setGraphicsQuality('low'); setGfx('low'); }} className={`py-2 rounded-xl font-bold ${gfx === 'low' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`}>Past<br /><span className="text-[9px] font-normal">sodda</span></button>
+              <button type="button" onClick={() => { setGraphicsQuality('auto'); setGfx('auto'); }} className={`py-2 rounded-xl font-bold ${gfx === 'auto' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`}>Avto<br /><span className="text-[9px] font-normal">aniqlash</span></button>
+              <button type="button" onClick={() => { setGraphicsQuality('high'); setGfx('high'); }} className={`py-2 rounded-xl font-bold ${gfx === 'high' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`}>Yuqori<br /><span className="text-[9px] font-normal">asl</span></button>
+            </div>
+            <p className="text-[10px] text-slate-500 mt-1">Past: animatsiya/blur/shadow o'chadi, sodda dizayn — telefon qotmaydi. Yuqori/Avto: asl holatga qaytadi.</p>
           </div>
         </div>
 

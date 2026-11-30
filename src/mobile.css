@@ -39,13 +39,13 @@ img { content-visibility: auto; }
     backdrop-filter: none !important;
   }
 }
-html.is-low-end .aurora-bg, html.is-low-end .grid-bg { display: none !important; }
-html.is-low-end *, html.is-low-end *::before, html.is-low-end *::after {
+html.is-low-end:not(.gfx-high) .aurora-bg, html.is-low-end:not(.gfx-high) .grid-bg { display: none !important; }
+html.is-low-end:not(.gfx-high) *, html.is-low-end:not(.gfx-high) *::before, html.is-low-end:not(.gfx-high) *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
-html.is-mobile .aurora-bg, html.is-mobile .grid-bg { display: none !important; }
-html.is-mobile *, html.is-mobile *::before, html.is-mobile *::after {
+html.is-mobile:not(.gfx-high) .aurora-bg, html.is-mobile:not(.gfx-high) .grid-bg { display: none !important; }
+html.is-mobile:not(.gfx-high) *, html.is-mobile:not(.gfx-high) *::before, html.is-mobile:not(.gfx-high) *::after {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 /* Dizayn soddalashtirish mobil: kamaytirilgan transition + shadow + blur; yuklanish qisqartirildi */
@@ -133,3 +133,31 @@ html.force-desktop main { max-width: 1280px !important; margin-left: auto !impor
 @media (prefers-reduced-motion: reduce) {
   .animate-float, .animate-soft-pulse { animation: none !important; }
 }
+
+/* ================= GRAFIKA SIFATI: PAST (kuchsiz telefon — juda soda dizayn) ================= */
+html.gfx-low, html[data-gfx="low"].gfx-low {
+  /* Animatsiya/transition to'liq o'chiq */
+  scroll-behavior: auto !important;
+}
+html.gfx-low *, html.gfx-low *::before, html.gfx-low *::after {
+  animation: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+/* fon soddalashtirish */
+html.gfx-low .aurora-bg, html.gfx-low .grid-bg, html.gfx-low .nd-dock-in::before, html.gfx-low .nd-fab-ring { display: none !important; }
+html.gfx-low .game-card, html.gfx-low .neon-card, html.gfx-low .glass-card {
+  background: #fff !important; border-radius: 12px !important;
+}
+html.gfx-low.dark .game-card, html.gfx-low.dark .neon-card, html.gfx-low.dark .glass-card { background: #0f172a !important; }
+html.gfx-low img { image-rendering: auto; }
+/* gradient/text-gradient soddalashtirish */
+html.gfx-low .text-gradient, html.gfx-low .gaming-title-accent { background: none !important; -webkit-text-fill-color: currentColor !important; color: inherit !important; }
+html.gfx-low [class*="bg-gradient"] { background-image: none !important; }
+
+/* ================= GRAFIKA SIFATI: YUQORI (gfx-low olib tashlanadi -> asl holatga qaytadi) ================= */
+html.gfx-high { /* `gfx-low` kelmagan holda asl stillar qayta qo'llanadi */ }
