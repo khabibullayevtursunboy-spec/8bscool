@@ -5,7 +5,7 @@
       "destination": "https://school-backend-lecj.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!api/|assets/|.*\\.(?:js|mjs|css|map|json|svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|otf|txt|xml)).*",
+      "source": "/((?!api/|.*\\.).*)",
       "destination": "/index.html"
     }
   ],

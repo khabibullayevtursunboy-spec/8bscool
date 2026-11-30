@@ -51,7 +51,7 @@ const PROTECTED_SECTIONS = new Set(['users', 'teacher_accounts']);
 const SYNC_SECTIONS = new Set([
   'settings', 'questions', 'schedule', 'teachers', 'library', 'promos',
   'announcements', 'homework', 'quests', 'rooms', 'board_rooms',
-  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts',
+  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts', 'classifieds',
 ]);
 const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -119,7 +119,7 @@ app.post('/api/data/sync', async (req, res) => {
   const sections = [
     'settings', 'questions', 'schedule', 'teachers',
     'library', 'promos', 'announcements', 'homework',
-    'quests', 'rooms', 'board_rooms', 'classes', 'notifications',
+    'quests', 'rooms', 'board_rooms', 'classes', 'notifications', 'classifieds',
   ];
   for (const s of sections) {
     if ((db[s] === undefined || (Array.isArray(db[s]) && (db[s] as unknown[]).length === 0)) && clientPayload[s]) {
@@ -168,8 +168,20 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, 'dist')));
-    app.get('*', (_req, res) => { res.sendFile(path.resolve(__dirname, 'dist', 'index.html')); });
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir, {
+      // index.html no-cache; hashed /assets immutable
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        else if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    }));
+    app.get('*', (req, res) => {
+      // XAVFSIZLIK/MIME: mavjud bo'lmagan /assets yoki fayl uchun index.html QAYTARILMAYDI (404) -> MIME xatosi oldini oladi
+      if (req.path.startsWith('/assets/') || path.extname(req.path)) { res.status(404).end(); return; }
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
   }
 
   app.listen(Number(PORT), '0.0.0.0', () => {

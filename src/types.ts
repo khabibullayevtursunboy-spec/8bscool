@@ -255,6 +255,29 @@ export interface LessonScheduleItem {
   homeworkId?: string; // shu darsga bog'langan vazifa
 }
 
+// Savdo (o'quvchilar bozori): ortib qolgan buyum sotuvi
+export type ClassifiedStatus = 'active' | 'sold' | 'removed';
+
+export interface ClassifiedItem {
+  id: string;
+  title: string;        // tovar nomi (masalan: ruchka, daftar)
+  category?: string;    // kategoriya
+  description?: string;
+  price: number;        // narx (so'm; 0 = bepul)
+  quantity: number;     // soni (qolgan)
+  className: string;    // sinf (masalan 8-B)
+  ownerId: string;      // kim berdi
+  ownerName: string;    // ism familya
+  ownerClass?: string;
+  contact?: string;     // kontakt
+  photoUrl?: string;
+  status: ClassifiedStatus;
+  claimedBy?: string;   // kim oldi (userId)
+  claimedByName?: string;
+  claimedAt?: string;
+  createdAt: string;
+}
+
 export type NotificationType = 'homework' | 'grade' | 'announcement' | 'quest' | 'schedule' | 'system';
 
 export interface AppNotification {

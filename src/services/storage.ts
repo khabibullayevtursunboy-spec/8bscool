@@ -19,7 +19,8 @@ import {
   BoardGameType,
   BotDifficulty,
   SchoolClass,
-  AppNotification
+  AppNotification,
+  ClassifiedItem
 } from '../types';
 
 // XAVFSIZLIK: parol kodda hardcoded qilinmaydi. Seeded akkaunt paroli env'dan.
@@ -550,7 +551,8 @@ const KEYS = {
   QUEST_PROGRESS: 'maktab29_quest_progress_v4',
   FAVORITES: 'maktab29_favorites_v4',
   ANSWER_LOG: 'maktab29_answer_log_v4',
-  AUDIT: 'maktab29_audit_v4'
+  AUDIT: 'maktab29_audit_v4',
+  CLASSIFIEDS: 'maktab29_classifieds_v4'
 };
 
 // API bazaviy manzili: Django (Render) backend yoki lokal server. Bo'sh = nisbiy /api.
@@ -572,7 +574,8 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.BOARD_ROOMS]: 'board_rooms',
   [KEYS.CLASSES]: 'classes',
   [KEYS.NOTIFICATIONS]: 'notifications',
-  [KEYS.QUEST_PROGRESS]: 'quest_progress'
+  [KEYS.QUEST_PROGRESS]: 'quest_progress',
+  [KEYS.CLASSIFIEDS]: 'classifieds'
 };
 
 let localServerVersion = 0;
@@ -2000,6 +2003,17 @@ export const StorageService = {
     const key = (KEYS as Record<string, string>).AUDIT;
     return getStorage<Array<{ at: string; action: string; detail?: string; actor?: string }>>(key, []);
   },
+
+  // ================= SAVDO (o'quvchilar bozori) =================
+  getClassifieds(): ClassifiedItem[] {
+    return getStorage<ClassifiedItem[]>(KEYS.CLASSIFIEDS, []);
+  },
+  saveClassifieds(list: ClassifiedItem[]) { setStorage(KEYS.CLASSIFIEDS, list); },
+  addClassified(item: ClassifiedItem) { this.saveClassifieds([item, ...this.getClassifieds()]); },
+  updateClassified(updated: ClassifiedItem) {
+    this.saveClassifieds(this.getClassifieds().map(i => (i.id === updated.id ? updated : i)));
+  },
+  removeClassified(id: string) { this.saveClassifieds(this.getClassifieds().filter(i => i.id !== id)); },
 
   // ================= BACKUP / RESTORE =================
   exportAll(): Record<string, unknown> {

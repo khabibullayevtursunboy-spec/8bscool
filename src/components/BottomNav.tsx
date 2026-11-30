@@ -53,7 +53,8 @@ export type TabKey =
   | 'schedule'
   | 'notifications'
   | 'classes'
-  | 'progress';
+  | 'progress'
+  | 'marketplace';
 
 interface BottomNavProps {
   activeTab: TabKey;
@@ -103,6 +104,7 @@ const CATEGORIES: Array<{ title: string; items: Tile[] }> = [
       { key: 'pomodoro', label: 'Pomodoro timer', desc: 'Vaqtni samarali boshqaring', icon: Timer, g: ['#e11d48', '#f472b6'] },
       { key: 'teachers', label: 'Ustozlar', desc: 'Ustozlarni baholash', icon: Star, g: ['#9333ea', '#d946ef'] },
       { key: 'homework', label: 'Uy vazifasi', desc: 'Vazifalar va topshiriqlar', icon: ClipboardList, g: ['#4f46e5', '#7c3aed'], tag: 'YANGI' },
+      { key: 'marketplace', label: 'Savdo', desc: "O'quvchilar bozori", icon: ShoppingBag, g: ['#16a34a', '#0d9488'], tag: 'YANGI' },
       { key: 'schedule', label: 'Dars jadvali', desc: 'Haftalik jadval', icon: Calendar, g: ['#0d9488', '#06b6d4'] },
       { key: 'classes', label: 'Sinflar', desc: 'Sinf boshqaruvi', icon: Users, g: ['#16a34a', '#22c55e'] },
       { key: 'progress', label: 'Progress', desc: 'O‘z rivojlanishingiz', icon: TrendingUp, g: ['#e11d48', '#f43f5e'] },

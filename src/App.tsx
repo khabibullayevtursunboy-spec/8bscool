@@ -41,6 +41,7 @@ const SchedulePanel = React.lazy(() => import('./components/SchedulePanel').then
 const NotificationsPanel = React.lazy(() => import('./components/NotificationsPanel').then(m => ({ default: m.NotificationsPanel })));
 const ClassesPanel = React.lazy(() => import('./components/ClassesPanel').then(m => ({ default: m.ClassesPanel })));
 const ProgressDashboard = React.lazy(() => import('./components/ProgressDashboard').then(m => ({ default: m.ProgressDashboard })));
+const MarketplacePanel = React.lazy(() => import('./components/MarketplacePanel').then(m => ({ default: m.MarketplacePanel })));
 import {
   Swords,
   Trophy,
@@ -240,7 +241,8 @@ const PAGE_NAMES: Record<string, string> = {
   schedule: 'Dars Jadvali',
   notifications: 'Bildirishnomalar',
   classes: 'Sinflar',
-  progress: 'Mening Progressim'
+  progress: 'Mening Progressim',
+  marketplace: 'Savdo — O\u0027quvchilar bozori'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -1063,6 +1065,11 @@ export default function App() {
         {/* TAB: PROGRESS */}
         {activeTab === 'progress' && (
           <ProgressDashboard currentUser={currentUser} />
+        )}
+
+        {/* TAB: SAVDO (o'quvchilar bozori) */}
+        {activeTab === 'marketplace' && (
+          <MarketplacePanel currentUser={currentUser} />
         )}
 
         {/* TAB: TESTLAR */}
