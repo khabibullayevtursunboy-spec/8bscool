@@ -48,6 +48,10 @@ html.is-mobile .aurora-bg, html.is-mobile .grid-bg { display: none !important; }
 html.is-mobile *, html.is-mobile *::before, html.is-mobile *::after {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+/* Dizayn soddalashtirish mobil: kamaytirilgan transition + shadow + blur; yuklanish qisqartirildi */
+html.is-mobile .game-card, html.is-mobile .neon-card, html.is-mobile .glass-card { box-shadow: none !important; }
+html.is-mobile *, html.is-mobile *::before, html.is-mobile *::after { transition-duration: 0.001ms !important; }
+html.is-mobile img { filter: none !important; }
 
 /* Foydalanuvchi animatsiyani o'chirib qo'yishi */
 html.no-anim *, html.no-anim *::before, html.no-anim *::after { animation: none !important; transition: none !important; }

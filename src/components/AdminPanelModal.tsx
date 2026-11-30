@@ -9,8 +9,10 @@ import {
   Teacher,
   LessonScheduleItem,
   LibraryBook,
-  HomeworkItem
+  HomeworkItem,
+  VijdonProduct
 } from '../types';
+import { vijdon } from '../services/vijdon';
 import { StorageService, ALL_BADGES } from '../services/storage';
 import { 
   X, 
@@ -39,7 +41,7 @@ interface AdminPanelModalProps {
   onDataChanged: () => void;
 }
 
-type AdminTab = 'tests' | 'library' | 'teachers' | 'promos' | 'announcements' | 'students' | 'texts' | 'schedule' | 'homework';
+type AdminTab = 'tests' | 'library' | 'teachers' | 'promos' | 'announcements' | 'students' | 'texts' | 'schedule' | 'homework' | 'vijdon';
 
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   isOpen,
@@ -55,6 +57,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   });
   const [homeworkList, setHomeworkList] = useState<HomeworkItem[]>(StorageService.getHomework());
   const [hwForm, setHwForm] = useState({ subject: 'Texnologiya', task: '', dueDate: '', classId: '', maxScore: 100, attachmentUrl: '' });
+
+  // Vijdon burchagi
+  const [vijdonList, setVijdonList] = useState<VijdonProduct[]>(vijdon.getProducts());
+  const [vjForm, setVjForm] = useState({ title: '', priceCoins: '10', description: '', imageUrl: '', category: '', stock: '' });
+  const refreshVijdon = () => setVijdonList(vijdon.getProducts());
+  const addVijdon = (e: React.FormEvent) => {
+    e.preventDefault();
+    const price = Number(vjForm.priceCoins);
+    const stock = vjForm.stock.trim() === '' ? undefined : Number(vjForm.stock);
+    vijdon.addProduct('admin', { title: vjForm.title, priceCoins: isNaN(price) ? 0 : price, description: vjForm.description, imageUrl: vjForm.imageUrl, category: vjForm.category, stock: stock !== undefined && isNaN(stock) ? undefined : stock });
+    setVjForm({ title: '', priceCoins: '10', description: '', imageUrl: '', category: '', stock: '' }); refreshVijdon(); onDataChanged();
+  };
+  const removeVijdon = (id: string) => { vijdon.removeProduct(id); refreshVijdon(); onDataChanged(); };
 
   const refreshSchedule = () => setSchedule(StorageService.getSchedule());
   const refreshHomework = () => setHomeworkList(StorageService.getHomework());
@@ -502,6 +517,16 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           >
             <ClipboardList className="w-4 h-4 text-emerald-500" />
             Uy vazifasi ({homeworkList.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('vijdon')}
+            className={`py-3.5 border-b-2 whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'vijdon' ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            <Gift className="w-4 h-4 text-fuchsia-500" />
+            Vijdon burchagi ({vijdonList.length})
           </button>
         </div>
 
@@ -1469,6 +1494,33 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div key={h.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-sm">
                     <div><div className="font-semibold">{h.task}</div><div className="text-xs text-slate-500">{h.subject} · {h.dueDate} · {(h.completedBy || []).length} bajardi</div></div>
                     <button onClick={() => deleteHw(h.id)} className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB: VIJDON BURCHAGI */}
+          {activeTab === 'vijdon' && (
+            <div className="space-y-5">
+              <form onSubmit={addVijdon} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+                <h4 className="font-semibold text-sm flex items-center gap-2"><Plus className="w-4 h-4 text-fuchsia-600" /> Vijdon burchagiga mahsulot qo'shish</h4>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <input value={vjForm.title} onChange={e => setVjForm({ ...vjForm, title: e.target.value })} placeholder="Mahsulot nomi" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={vjForm.category} onChange={e => setVjForm({ ...vjForm, category: e.target.value })} placeholder="Kategoriya" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input type="number" min="0" value={vjForm.priceCoins} onChange={e => setVjForm({ ...vjForm, priceCoins: e.target.value })} placeholder="Narx (coin)" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input type="number" min="0" value={vjForm.stock} onChange={e => setVjForm({ ...vjForm, stock: e.target.value })} placeholder="Soni (bo'sh = cheksiz)" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={vjForm.imageUrl} onChange={e => setVjForm({ ...vjForm, imageUrl: e.target.value })} placeholder="Rasm havolasi" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                  <input value={vjForm.description} onChange={e => setVjForm({ ...vjForm, description: e.target.value })} placeholder="Izoh" className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+                </div>
+                <button type="submit" className="px-4 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-semibold">Qo'shish</button>
+              </form>
+
+              <div className="space-y-2">
+                {vijdonList.length === 0 ? <p className="text-slate-500 text-sm">Mahsulot yo'q.</p> : vijdonList.map(p => (
+                  <div key={p.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-sm">
+                    <div><div className="font-semibold">{p.title}</div><div className="text-xs text-slate-500">{p.priceCoins} coin{p.stock !== undefined ? ` · qoldi ${p.stock}` : ''}{p.category ? ` · ${p.category}` : ''}</div></div>
+                    <button onClick={() => removeVijdon(p.id)} className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 ))}
               </div>

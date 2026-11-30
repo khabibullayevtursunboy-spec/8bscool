@@ -43,6 +43,7 @@ const ClassesPanel = React.lazy(() => import('./components/ClassesPanel').then(m
 const ProgressDashboard = React.lazy(() => import('./components/ProgressDashboard').then(m => ({ default: m.ProgressDashboard })));
 const MarketplacePanel = React.lazy(() => import('./components/MarketplacePanel').then(m => ({ default: m.MarketplacePanel })));
 const WalletPanel = React.lazy(() => import('./components/WalletPanel').then(m => ({ default: m.WalletPanel })));
+const VijdonPanel = React.lazy(() => import('./components/VijdonPanel').then(m => ({ default: m.VijdonPanel })));
 import {
   Swords,
   Trophy,
@@ -218,8 +219,8 @@ const FEATURE_CARDS: FeatureCard[] = [
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 /* ---------- Sahifalar orasida o'tishdagi yuklanish ekrani ---------- */
-// Yuklanish ekrani necha millisekund ko'rinadi. Qisqartirish uchun shu sonni o'zgartiring.
-const PAGE_LOAD_MS = 800;
+// Yuklanish ekrani necha millisekund ko'rinadi. (dizayn soddalashtirish: qisqartirildi)
+const PAGE_LOAD_MS = 200;
 
 const PAGE_NAMES: Record<string, string> = {
   home: 'Bosh sahifa',
@@ -244,7 +245,8 @@ const PAGE_NAMES: Record<string, string> = {
   classes: 'Sinflar',
   progress: 'Mening Progressim',
   marketplace: 'Savdo — O\u0027quvchilar bozori',
-  wallet: 'Hamyon — Coin almashish & sotib olish'
+  wallet: 'Hamyon — Coin almashish & sotib olish',
+  vijdon: 'Vijdon burchagi'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -1077,6 +1079,11 @@ export default function App() {
         {/* TAB: HAMYON (5-xonali ID + coin almashish + sotib olish) */}
         {activeTab === 'wallet' && (
           <WalletPanel currentUser={currentUser} onUserUpdated={(u) => setCurrentUser(u)} />
+        )}
+
+        {/* TAB: VIJDON BURCHAGI (coin evaziga mahsulot; admin qo'shadi) */}
+        {activeTab === 'vijdon' && (
+          <VijdonPanel currentUser={currentUser} onUserUpdated={(u) => setCurrentUser(u)} />
         )}
 
         {/* TAB: TESTLAR */}

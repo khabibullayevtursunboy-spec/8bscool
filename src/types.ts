@@ -257,6 +257,19 @@ export interface LessonScheduleItem {
   homeworkId?: string; // shu darsga bog'langan vazifa
 }
 
+// Vijdon burchagi: coin evaziga mahsulot (admin qo'shadi)
+export interface VijdonProduct {
+  id: string;
+  title: string;
+  description?: string;
+  priceCoins: number;   // narx (coin)
+  imageUrl?: string;
+  category?: string;
+  stock?: number;       // qolgan soni (undefined = cheksiz)
+  createdAt: string;
+  addedBy?: string;     // admin/ustoz id
+}
+
 // Savdo (o'quvchilar bozori): ortib qolgan buyum sotuvi
 export type ClassifiedStatus = 'active' | 'sold' | 'removed';
 

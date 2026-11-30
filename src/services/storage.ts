@@ -20,7 +20,8 @@ import {
   BotDifficulty,
   SchoolClass,
   AppNotification,
-  ClassifiedItem
+  ClassifiedItem,
+  VijdonProduct
 } from '../types';
 
 // XAVFSIZLIK: parol kodda hardcoded qilinmaydi. Seeded akkaunt paroli env'dan.
@@ -552,7 +553,8 @@ const KEYS = {
   FAVORITES: 'maktab29_favorites_v4',
   ANSWER_LOG: 'maktab29_answer_log_v4',
   AUDIT: 'maktab29_audit_v4',
-  CLASSIFIEDS: 'maktab29_classifieds_v4'
+  CLASSIFIEDS: 'maktab29_classifieds_v4',
+  VIJDON: 'maktab29_vijdon_v4'
 };
 
 // API bazaviy manzili: Django (Render) backend yoki lokal server. Bo'sh = nisbiy /api.
@@ -576,6 +578,7 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.NOTIFICATIONS]: 'notifications',
   [KEYS.QUEST_PROGRESS]: 'quest_progress',
   [KEYS.CLASSIFIEDS]: 'classifieds',
+  [KEYS.VIJDON]: 'vijdon',
   // users synced but passwords scrubbed; local password preserved on merge
   [KEYS.USERS]: 'users'
 };
@@ -2091,6 +2094,15 @@ export const StorageService = {
     this.saveClassifieds(this.getClassifieds().map(i => (i.id === updated.id ? updated : i)));
   },
   removeClassified(id: string) { this.saveClassifieds(this.getClassifieds().filter(i => i.id !== id)); },
+
+  // ================= VIJDON BURCHAGI (coin evaziga mahsulot) =================
+  getVijdonProducts(): VijdonProduct[] {
+    return getStorage<VijdonProduct[]>(KEYS.VIJDON, []);
+  },
+  saveVijdonProducts(list: VijdonProduct[]) { setStorage(KEYS.VIJDON, list); },
+  addVijdonProduct(product: VijdonProduct) { this.saveVijdonProducts([product, ...this.getVijdonProducts()]); },
+  updateVijdonProduct(updated: VijdonProduct) { this.saveVijdonProducts(this.getVijdonProducts().map(p => (p.id === updated.id ? updated : p))); },
+  removeVijdonProduct(id: string) { this.saveVijdonProducts(this.getVijdonProducts().filter(p => p.id !== id)); },
 
   // ================= BACKUP / RESTORE =================
   exportAll(): Record<string, unknown> {
