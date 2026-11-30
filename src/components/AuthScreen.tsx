@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User, TeacherAccount } from '../types';
-import { StorageService } from '../services/storage';
+import { StorageService, genStudentNumber } from '../services/storage';
 import { checkAdminPassword } from '../services/adminAuth';
 import { apiClient } from '../services/apiClient';
 import { backendLogin, backendRegister } from '../services/authAdapter';
@@ -150,6 +150,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
     const newUser: User = {
       id: 'user_' + Date.now(),
+      studentNumber: genStudentNumber(new Set(users.map(u => u.studentNumber).filter((s): s is string => !!s))),
       username: cleanUsername,
       fullName: fullName.trim(),
       password,

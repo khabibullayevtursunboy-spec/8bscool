@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User } from '../types';
-import { StorageService } from '../services/storage';
+import { StorageService, genStudentNumber } from '../services/storage';
 import { X, LogIn, UserPlus, Sparkles, CheckCircle2 } from 'lucide-react';
 
 interface AuthModalProps {
@@ -77,6 +77,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
     const newUser: User = {
       id: 'user_' + Date.now(),
+      studentNumber: genStudentNumber(new Set(users.map(u => u.studentNumber).filter((s): s is string => !!s))),
       username: cleanUsername,
       fullName: fullName.trim(),
       password: password,

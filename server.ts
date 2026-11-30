@@ -45,8 +45,9 @@ function scrubSecrets<T>(value: T): T {
   return value;
 }
 
-// XAVFSIZLIK: bu bo'limlar klient tomonidan to'g'ridan-to'g'ri yozilmasligi kerak
-const PROTECTED_SECTIONS = new Set(['users', 'teacher_accounts']);
+// XAVFSIZLIK: himoyalangan bo'limlar. `users` sync scrubbed (parolsiz) + coin transfer uchun ochildi;
+// haqiqiy atomiclik uchun server-authoritative /api/transfer tavsiya.
+const PROTECTED_SECTIONS = new Set(['teacher_accounts']);
 // XAVFSIZLIK: faqat shu bo'limlarga ruxsat
 const SYNC_SECTIONS = new Set([
   'settings', 'questions', 'schedule', 'teachers', 'library', 'promos',

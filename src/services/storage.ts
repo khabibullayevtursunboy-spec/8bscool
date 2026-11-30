@@ -575,7 +575,9 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.CLASSES]: 'classes',
   [KEYS.NOTIFICATIONS]: 'notifications',
   [KEYS.QUEST_PROGRESS]: 'quest_progress',
-  [KEYS.CLASSIFIEDS]: 'classifieds'
+  [KEYS.CLASSIFIEDS]: 'classifieds',
+  // users synced but passwords scrubbed; local password preserved on merge
+  [KEYS.USERS]: 'users'
 };
 
 let localServerVersion = 0;
@@ -624,7 +626,14 @@ async function checkServerUpdates() {
       let changed = false;
       for (const [key, section] of Object.entries(KEY_TO_SECTION_MAP)) {
         if (serverData[section] !== undefined) {
-          localStorage.setItem(key, JSON.stringify(scrubSecrets(serverData[section])));
+          let value = scrubSecrets(serverData[section]);
+          // XAVFSIZLIK: users sync scrubbed; LOKAL parolni saqlab qolamiz
+          if (key === KEYS.USERS && Array.isArray(value)) {
+            const localUsers = getStorage<User[]>(KEYS.USERS, []);
+            const localById = new Map(localUsers.map(u => [u.id, u]));
+            value = (value as User[]).map(su => ({ ...su, password: localById.get(su.id)?.password }));
+          }
+          localStorage.setItem(key, JSON.stringify(value));
           changed = true;
         }
       }
@@ -749,6 +758,13 @@ function setStorage<T>(key: string, value: T): void {
   }
 }
 
+// 5-xonali noyob o'quvchi ID raqami (10000-99999)
+export function genStudentNumber(taken: Set<string> = new Set()): string {
+  let n: string;
+  do { n = String(Math.floor(10000 + Math.random() * 90000)); } while (taken.has(n));
+  return n;
+}
+
 export function genInviteCode(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
@@ -866,7 +882,22 @@ export const StorageService = {
 
   // USERS
   getUsers(): User[] {
-    return getStorage<User[]>(KEYS.USERS, []);
+    const users = getStorage<User[]>(KEYS.USERS, []);
+    // 5-xonali noyob ID raqamini ta'minlash (coin almashish uchun) + backfill
+    let changed = false;
+    const seen = new Set<string>();
+    for (const u of users) {
+      if (!u.studentNumber || !/^\d{5}$/.test(u.studentNumber) || seen.has(u.studentNumber)) {
+        u.studentNumber = genStudentNumber(seen);
+        changed = true;
+      }
+      seen.add(u.studentNumber);
+    }
+    if (changed) {
+      // studentNumber'ni server'ga ham sinxronlaymiz (boshqa qurilmalar uchun bir xil)
+      this.saveUsers(users);
+    }
+    return users;
   },
 
   saveUsers(users: User[]) {
@@ -1771,6 +1802,52 @@ export const StorageService = {
 
   logoutTeacher() {
     this.setCurrentTeacherId(null);
+  },
+
+  // ================= COIN ALMASHISH / ULASHISH (5-xonali ID bo'yicha) =================
+  getUserByStudentNumber(studentNumber: string): User | null {
+    const clean = studentNumber.trim();
+    if (!/^\d{5}$/.test(clean)) return null;
+    return this.getUsers().find(u => u.studentNumber === clean) || null;
+  },
+
+  /**
+   * Bir o'quvchidan boshqasiga coin o'tkazish. Qabul qiluvchi 5-xonali ID raqam bo'yicha.
+   * (Eng so'nggi holatni qayta o'qib recheck qiladi; haqiqiy atomiclik uchun server-authoritative endpoint tavsiya.)
+   */
+  transferCoins(fromUserId: string, toStudentNumber: string, amount: number): { success: boolean; message: string; from?: User; to?: User } {
+    const amt = Math.floor(amount);
+    if (!Number.isFinite(amt) || amt <= 0) return { success: false, message: 'Summani to‘g‘ri kiriting!' };
+    const clean = toStudentNumber.trim();
+    if (!/^\d{5}$/.test(clean)) return { success: false, message: 'Qabul qiluvchi 5-xonali ID raqamni kiriting!' };
+
+    // eng so'nggi holatni qayta o'qish
+    const users = this.getUsers();
+    const from = users.find(u => u.id === fromUserId);
+    if (!from) return { success: false, message: 'Yuboruvchi topilmadi.' };
+    const to = users.find(u => u.studentNumber === clean);
+    if (!to) return { success: false, message: 'Bunday 5-xonali ID raqamli o‘quvchi topilmadi.' };
+    if (to.id === from.id) return { success: false, message: 'O‘zingizga o‘tkazib bo‘lmaydi.' };
+    if ((from.coins || 0) < amt) return { success: false, message: `Yetarli coin yo‘q! Hisobingizda ${from.coins || 0} coin bor.` };
+
+    from.coins = Math.max(0, (from.coins || 0) - amt);
+    to.coins = (to.coins || 0) + amt;
+    // level yangilanmaydi (coin almashish XP'ga ta'sir qilmaydi)
+    this.saveUsers(users);
+    this.addNotification({ title: 'Coin qabul qildingiz', body: `${from.fullName} sizga ${amt} coin yubordi`, type: 'system', userId: to.id });
+    this.addNotification({ title: 'Coin yuborildi', body: `${to.fullName} ga ${amt} coin`, type: 'system', userId: from.id });
+    this.audit('coin_transfer', `${from.fullName} -> ${to.fullName} (${clean}): ${amt}`, from.id);
+    return { success: true, message: `${amt} coin ${to.fullName} ga yuborildi!`, from, to };
+  },
+
+  // ================= COIN SOTIB OLISH (0.5 UZS / coin; Telegram @khabibullayev_t) =================
+  COIN_PRICE_UZS: 0.5,
+  COIN_TELEGRAM: '@khabibullayev_t',
+  COIN_TELEGRAM_URL: 'https://t.me/khabibullayev_t',
+  coinPurchaseQuote(amount: number): { coins: number; priceUzs: number; totalUzs: number } {
+    const coins = Math.max(0, Math.floor(amount || 0));
+    const priceUzs = 0.5;
+    return { coins, priceUzs, totalUzs: coins * priceUzs };
   },
 
   // MODIFY STUDENT POINTS (COIN / XP) BY TEACHER OR ADMIN

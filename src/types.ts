@@ -23,6 +23,8 @@ export interface UserStats {
 
 export interface User {
   id: string;
+  /** 5-xonali noyob o'quvchi ID raqami (coin almashish uchun) */
+  studentNumber?: string;
   username: string;
   fullName: string;
   password?: string;

@@ -42,6 +42,7 @@ const NotificationsPanel = React.lazy(() => import('./components/NotificationsPa
 const ClassesPanel = React.lazy(() => import('./components/ClassesPanel').then(m => ({ default: m.ClassesPanel })));
 const ProgressDashboard = React.lazy(() => import('./components/ProgressDashboard').then(m => ({ default: m.ProgressDashboard })));
 const MarketplacePanel = React.lazy(() => import('./components/MarketplacePanel').then(m => ({ default: m.MarketplacePanel })));
+const WalletPanel = React.lazy(() => import('./components/WalletPanel').then(m => ({ default: m.WalletPanel })));
 import {
   Swords,
   Trophy,
@@ -242,7 +243,8 @@ const PAGE_NAMES: Record<string, string> = {
   notifications: 'Bildirishnomalar',
   classes: 'Sinflar',
   progress: 'Mening Progressim',
-  marketplace: 'Savdo — O\u0027quvchilar bozori'
+  marketplace: 'Savdo — O\u0027quvchilar bozori',
+  wallet: 'Hamyon — Coin almashish & sotib olish'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -1070,6 +1072,11 @@ export default function App() {
         {/* TAB: SAVDO (o'quvchilar bozori) */}
         {activeTab === 'marketplace' && (
           <MarketplacePanel currentUser={currentUser} />
+        )}
+
+        {/* TAB: HAMYON (5-xonali ID + coin almashish + sotib olish) */}
+        {activeTab === 'wallet' && (
+          <WalletPanel currentUser={currentUser} onUserUpdated={(u) => setCurrentUser(u)} />
         )}
 
         {/* TAB: TESTLAR */}

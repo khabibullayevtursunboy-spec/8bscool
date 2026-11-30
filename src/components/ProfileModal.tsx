@@ -265,6 +265,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 custom-scrollbar">
           {activeTab === 'profile' && (
             <form onSubmit={handleSaveProfile} className="space-y-4">
+              {/* 5-xonali ID raqam (coin almashish uchun) */}
+              <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Mening 5-xonali ID raqamim</div>
+                  <div className="text-2xl font-black font-mono tracking-widest text-slate-900 dark:text-white">{currentUser.studentNumber || '-----'}</div>
+                </div>
+                {currentUser.studentNumber && (
+                  <button type="button" onClick={() => navigator.clipboard?.writeText(currentUser.studentNumber || '')} className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">Nusxalash</button>
+                )}
+              </div>
               {savedSuccess && (
                 <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2.5 animate-fadeIn">
                   <div className="p-1 bg-emerald-500 text-white rounded-lg">

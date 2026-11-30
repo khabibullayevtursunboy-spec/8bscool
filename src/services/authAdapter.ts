@@ -1,6 +1,6 @@
 import { User, UserStats } from '../types';
 import { apiClient } from './apiClient';
-import { StorageService } from './storage';
+import { StorageService, genStudentNumber } from './storage';
 
 interface DjangoUser {
   id: number | string; username: string; first_name?: string; last_name?: string; full_name?: string;
@@ -17,6 +17,7 @@ export function mapDjangoUser(d: DjangoUser, existing?: User): User {
   const badgeCodes = (d.badges || []).map(b => (typeof b === 'string' ? b : b.code));
   return {
     id: String(d.id),
+    studentNumber: existing?.studentNumber ?? genStudentNumber(),
     username: d.username,
     fullName,
     grade: d.school_class || existing?.grade || '8-B',
