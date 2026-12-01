@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User } from '../types';
-import { teams, getTeamLeaderboard, getTeamOfWeek, getWeeklyBattlePair, TEAM_SHARE_PCT } from '../services/teams';
+import { teams, getTeamLeaderboard, getTeamOfWeek, getWeeklyBattlePair, TEAM_SHARE_PCT, runWeeklyBattle, getLatestTeamOfWeek } from '../services/teams';
 import { StorageService } from '../services/storage';
 import { Users, Plus, Copy, Check, LogOut, Trash2, KeyRound, Trophy, Swords } from 'lucide-react';
 
@@ -91,6 +91,8 @@ export const TeamsPanel: React.FC<{ currentUser: User }> = ({ currentUser }) => 
 };
 
 const TeamLeaderboard: React.FC = () => {
+  const [, forceUpdate] = useState(0);
+  const force = () => forceUpdate(x => x + 1);
   const [period, setPeriod] = useState<'total' | 'weekly'>('weekly');
   const rows = getTeamLeaderboard(period);
   const tow = getTeamOfWeek();
@@ -111,10 +113,19 @@ const TeamLeaderboard: React.FC = () => {
         <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold flex items-center gap-1.5"><Trophy className="w-4 h-4" /> Hafta jamoasi: {tow.name} ({tow.weeklyCoins} coin)</div>
       )}
 
-      {/* Haftalik bellashuv: reyting birinchi 2 ta jamoa */}
+      {/* Haftalik bellashuv: reyting birinchi 2 ta jamoa + match boshlash */}
       {period === 'weekly' && battle && (
         <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-sm flex items-center gap-2 flex-wrap">
-          <Swords className="w-4 h-4 text-indigo-500" /> Haftalik bellashuv: <b>{battle[0].name}</b> vs <b>{battle[1].name}</b> — reyting birinchilarni bellashadi.
+          <Swords className="w-4 h-4 text-indigo-500" /> Haftalik bellashuv: <b>{battle[0].name}</b> ({battle[0].weeklyCoins}) vs <b>{battle[1].name}</b> ({battle[1].weeklyCoins})
+          <button onClick={() => { runWeeklyBattle(); force(); }} className="ml-auto px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Matchni boshlash</button>
+        </div>
+      )}
+
+      {/* Oxirgi haftalik match natijasi + hafta jamoasi */}
+      {period === 'weekly' && getLatestTeamOfWeek() && (
+        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
+          <b>{getLatestTeamOfWeek()!.teamAName}</b> {getLatestTeamOfWeek()!.scoreA} : {getLatestTeamOfWeek()!.scoreB} <b>{getLatestTeamOfWeek()!.teamBName}</b>
+          {' · '}<Trophy className="w-3.5 h-3.5 inline text-amber-500" /> Hafta jamoasi: <b>{getLatestTeamOfWeek()!.winnerTeamName}</b>
         </div>
       )}
 

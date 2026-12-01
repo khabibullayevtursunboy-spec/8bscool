@@ -1,5 +1,5 @@
 import { StorageService, genInviteCode } from './storage';
-import { Team, User } from '../types';
+import { Team, User, WeeklyBattleMatch } from '../types';
 
 // Jamoa: o'quvchilar o'zlari jamoa yaratadi, kod orqali taklif qiladi.
 export const teams = {
@@ -95,6 +95,40 @@ export function getWeeklyBattlePair(): [TeamRankRow, TeamRankRow] | null {
   const rows = getTeamLeaderboard('weekly').filter(r => r.weeklyCoins > 0);
   if (rows.length < 2) return null;
   return [rows[0], rows[1]];
+}
+
+/**
+ * Haqiqiy haftalik bellashuv matchi. Reyting birinchi 2 jamoa; ball = hafta coinlari.
+ * G'olib = ko'proq ball; 'hafta jamoasi'. `WeeklyBattleMatch` saqlanadi (history). 
+ * (Klient+synced; production'da server-authoritative tavsiya.)
+ */
+export function runWeeklyBattle(): WeeklyBattleMatch | null {
+  const pair = getWeeklyBattlePair();
+  if (!pair) return null;
+  const [a, b] = pair;
+  const scoreA = a.weeklyCoins, scoreB = b.weeklyCoins;
+  const winner = scoreA >= scoreB ? a : b;
+  const match: WeeklyBattleMatch = {
+    id: 'wb_' + Date.now() + Math.random().toString(36).slice(2, 5),
+    weekStart: weekStartISO(),
+    teamAId: a.id, teamAName: a.name, scoreA,
+    teamBId: b.id, teamBName: b.name, scoreB,
+    winnerTeamId: winner.id, winnerTeamName: winner.name,
+    createdAt: new Date().toISOString(),
+  };
+  StorageService.addWeeklyBattle(match);
+  return match;
+}
+
+/** Saqlangan haftalik bellashuvlar (yangilari birinchi). */
+export function getWeeklyBattles(): WeeklyBattleMatch[] {
+  return [...StorageService.getWeeklyBattles()].sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+}
+
+/** Oxirgi 'hafta jamoasi'. */
+export function getLatestTeamOfWeek(): WeeklyBattleMatch | null {
+  const list = getWeeklyBattles();
+  return list[0] || null;
 }
 
 export { weekStartISO };

@@ -52,7 +52,7 @@ const PROTECTED_SECTIONS = new Set(['teacher_accounts']);
 const SYNC_SECTIONS = new Set([
   'settings', 'questions', 'schedule', 'teachers', 'library', 'promos',
   'announcements', 'homework', 'quests', 'rooms', 'board_rooms',
-  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts', 'classifieds', 'vijdon', 'teams', 'credits', 'spins',
+  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts', 'classifieds', 'vijdon', 'teams', 'credits', 'spins', 'weekly_battles',
 ]);
 const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -120,7 +120,7 @@ app.post('/api/data/sync', async (req, res) => {
   const sections = [
     'settings', 'questions', 'schedule', 'teachers',
     'library', 'promos', 'announcements', 'homework',
-    'quests', 'rooms', 'board_rooms', 'classes', 'notifications', 'classifieds', 'vijdon', 'teams', 'credits', 'spins',
+    'quests', 'rooms', 'board_rooms', 'classes', 'notifications', 'classifieds', 'vijdon', 'teams', 'credits', 'spins', 'weekly_battles',
   ];
   for (const s of sections) {
     if ((db[s] === undefined || (Array.isArray(db[s]) && (db[s] as unknown[]).length === 0)) && clientPayload[s]) {

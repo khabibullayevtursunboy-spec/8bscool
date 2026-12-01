@@ -24,7 +24,8 @@ import {
   VijdonProduct,
   Team,
   CoinCredit,
-  SpinState
+  SpinState,
+  WeeklyBattleMatch
 } from '../types';
 
 // XAVFSIZLIK: parol kodda hardcoded qilinmaydi. Seeded akkaunt paroli env'dan.
@@ -561,7 +562,8 @@ const KEYS = {
   TEAMS: 'maktab29_teams_v4',
   CREDITS: 'maktab29_credits_v4',
   SPINS: 'maktab29_spins_v4',
-  DAILY_EARN: 'maktab29_daily_earn_v4'
+  DAILY_EARN: 'maktab29_daily_earn_v4',
+  WEEKLY_BATTLES: 'maktab29_weekly_battles_v4'
 };
 
 // API bazaviy manzili: Django (Render) backend yoki lokal server. Bo'sh = nisbiy /api.
@@ -589,6 +591,7 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.TEAMS]: 'teams',
   [KEYS.CREDITS]: 'credits',
   [KEYS.SPINS]: 'spins',
+  [KEYS.WEEKLY_BATTLES]: 'weekly_battles',
   // users synced but passwords scrubbed; local password preserved on merge
   [KEYS.USERS]: 'users'
 };
@@ -2189,6 +2192,10 @@ export const StorageService = {
   addTeam(team: Team) { this.saveTeams([team, ...this.getTeams()]); },
   updateTeam(updated: Team) { this.saveTeams(this.getTeams().map(t => (t.id === updated.id ? updated : t))); },
   removeTeam(id: string) { this.saveTeams(this.getTeams().filter(t => t.id !== id)); },
+
+  // ================= HAFTALIK BELLASHUV (match) =================
+  getWeeklyBattles(): WeeklyBattleMatch[] { return getStorage<WeeklyBattleMatch[]>(KEYS.WEEKLY_BATTLES, []); },
+  addWeeklyBattle(m: WeeklyBattleMatch) { setStorage(KEYS.WEEKLY_BATTLES, [m, ...this.getWeeklyBattles()].slice(0, 52)); },
 
   // ================= BANK: kredit =================
   getCredits(): CoinCredit[] { return getStorage<CoinCredit[]>(KEYS.CREDITS, []); },

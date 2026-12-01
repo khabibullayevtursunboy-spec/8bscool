@@ -214,6 +214,17 @@ export type WheelKey = 'c1' | 'c100' | 'c500' | 'c7000' | 'unlucky';
 export interface WheelSegment { key: WheelKey; label: string; coins: number; weight: number; never?: boolean; color: string }
 export interface SpinState { userId: string; date: string; used: number }
 
+// Haftalik jamoa bellashuvi (match)
+export interface WeeklyBattleMatch {
+  id: string;
+  weekStart: string;          // hafta
+  teamAId: string; teamAName: string; scoreA: number;
+  teamBId: string; teamBName: string; scoreB: number;
+  winnerTeamId?: string;      // hafta jamoasi
+  winnerTeamName?: string;
+  createdAt: string;
+}
+
 // Jamoa (o'quvchi o'zi yaratadi)
 export interface Team {
   id: string;
