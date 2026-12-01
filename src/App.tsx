@@ -46,6 +46,7 @@ const WalletPanel = React.lazy(() => import('./components/WalletPanel').then(m =
 const VijdonPanel = React.lazy(() => import('./components/VijdonPanel').then(m => ({ default: m.VijdonPanel })));
 const TeamsPanel = React.lazy(() => import('./components/TeamsPanel').then(m => ({ default: m.TeamsPanel })));
 const BankPanel = React.lazy(() => import('./components/BankPanel').then(m => ({ default: m.BankPanel })));
+const WordMatchGame = React.lazy(() => import('./components/WordMatchGame').then(m => ({ default: m.WordMatchGame })));
 import {
   Swords,
   Trophy,
@@ -250,7 +251,8 @@ const PAGE_NAMES: Record<string, string> = {
   wallet: 'Hamyon — Coin almashish & sotib olish',
   vijdon: 'Vijdon burchagi',
   teams: 'Jamoalar',
-  bank: 'Bank — Kredit & Baraban'
+  bank: 'Bank — Kredit & Baraban',
+  wordmatch: '1000 so\u0027z'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -1098,6 +1100,11 @@ export default function App() {
         {/* TAB: BANK (coin kredit + baraban) */}
         {activeTab === 'bank' && (
           <BankPanel currentUser={currentUser} onUserUpdated={(u) => setCurrentUser(u)} />
+        )}
+
+        {/* TAB: 1000 SO'Z (Inglizcha -> O'zbekcha, qisqa vaqt, +100 coin) */}
+        {activeTab === 'wordmatch' && (
+          <WordMatchGame currentUser={currentUser} onUserStatsUpdated={handleUserStatsUpdated} />
         )}
 
         {/* TAB: TESTLAR */}

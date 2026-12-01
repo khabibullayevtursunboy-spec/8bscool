@@ -29,6 +29,7 @@ import {
   Calendar,
   Gift,
   Landmark,
+  Languages,
   Users,
   TrendingUp,
   Bell,
@@ -61,7 +62,8 @@ export type TabKey =
   | 'wallet'
   | 'vijdon'
   | 'teams'
-  | 'bank';
+  | 'bank'
+  | 'wordmatch';
 
 interface BottomNavProps {
   activeTab: TabKey;
@@ -116,6 +118,7 @@ const CATEGORIES: Array<{ title: string; items: Tile[] }> = [
       { key: 'vijdon', label: 'Vijdon burchagi', desc: 'Coin evaziga mahsulot', icon: Gift, g: ['#a855f7', '#ec4899'], tag: 'YANGI' },
       { key: 'teams', label: 'Jamoalar', desc: "O'zi jamoa yaratadi", icon: Users, g: ['#2563eb', '#06b6d4'], tag: 'YANGI' },
       { key: 'bank', label: 'Bank', desc: 'Kredit + baraban', icon: Landmark, g: ['#4f46e5', '#a855f7'], tag: 'YANGI' },
+      { key: 'wordmatch', label: '1000 so‘z', desc: 'Inglizcha→o‘zbekcha', icon: Languages, g: ['#db2777', '#7c3aed'], tag: 'YANGI' },
       { key: 'schedule', label: 'Dars jadvali', desc: 'Haftalik jadval', icon: Calendar, g: ['#0d9488', '#06b6d4'] },
       { key: 'classes', label: 'Sinflar', desc: 'Sinf boshqaruvi', icon: Users, g: ['#16a34a', '#22c55e'] },
       { key: 'progress', label: 'Progress', desc: 'O‘z rivojlanishingiz', icon: TrendingUp, g: ['#e11d48', '#f43f5e'] },
