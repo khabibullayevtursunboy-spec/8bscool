@@ -86,7 +86,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       favoriteTeacher: '',
       bestFriend: '',
       avatar: avatar,
-      coins: 200, // Xush kelibsiz bonusi
+      coins: 0,
       xp: 250,
       level: 1,
       badges: ['faol_ishtirokchi'],
@@ -107,7 +107,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
     StorageService.saveUsers(updatedUsers);
     StorageService.setCurrentUserId(newUser.id);
 
-    setSuccessMsg("Ro'yxatdan o'tish muvaffaqiyatli! +200 Coin va +250 XP taqdim etildi! 🎁");
+    setSuccessMsg("Ro'yxatdan o'tish muvaffaqiyatli! +250 XP taqdim etildi!");
     setTimeout(() => {
       onSuccess(newUser);
       onClose();

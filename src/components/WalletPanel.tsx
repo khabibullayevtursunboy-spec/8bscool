@@ -3,9 +3,9 @@ import { User } from '../types';
 import { StorageService } from '../services/storage';
 import { Coins, Send, ShoppingCart, Copy, Check, ExternalLink, User as UserIcon, Search } from 'lucide-react';
 
-const TELEGRAM_URL = 'https://t.me/khabibullayev_t';
-const TELEGRAM_HANDLE = '@khabibullayev_t';
-const COIN_PRICE_UZS = 0.5;
+const TELEGRAM_URL = StorageService.COIN_TELEGRAM_URL;
+const TELEGRAM_HANDLE = StorageService.COIN_TELEGRAM;
+const COIN_PRICE_UZS = StorageService.COIN_PRICE_UZS;
 
 function fmt(n: number): string {
   return n.toLocaleString('uz-UZ', { maximumFractionDigits: 2 });

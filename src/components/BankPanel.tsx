@@ -3,7 +3,7 @@ import { User, WheelSegment } from '../types';
 import { StorageService } from '../services/storage';
 import {
   takeCredit, payInstallment, activeCredit, canTakeCredit, CREDIT_MIN_COINS,
-  spinWheel, spinsLeftToday, WHEEL_SEGMENTS, SPINS_PER_DAY,
+  spinWheel, spinsLeftToday, WHEEL_SEGMENTS, SPINS_PER_DAY, CREDIT_INTEREST_PCT, CREDIT_MAX_PRINCIPAL,
 } from '../services/bank';
 import { Landmark, Coins, RefreshCw, CheckCircle2, Sparkles, Trophy } from 'lucide-react';
 
@@ -101,7 +101,7 @@ export const BankPanel: React.FC<{ currentUser: User; onUserUpdated?: (u: User) 
               <button onClick={pay} className="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Bo'lib to'lash ({Math.min(credit.installmentAmount, credit.remaining)})</button>
             </div>
           )}
-          <p className="text-[11px] text-slate-400">Kredit halol: foizsiz; qarz olingan coinni to'liq qaytarasiz. Production'da server-authoritative tavsiya.</p>
+          <p className="text-[11px] text-slate-400">Kredit: +{CREDIT_INTEREST_PCT}% foiz; qarz + foiz qaytariladi. Limit {CREDIT_MAX_PRINCIPAL}. Production'da server-authoritative.</p>
         </div>
 
         {/* ---- BARABAN ---- */}

@@ -4,6 +4,8 @@ import { CoinCredit, SpinState, User, WheelKey, WheelSegment } from '../types';
 // ===================== BANK: coin kredit + bo'lib to'lash =====================
 export const CREDIT_MIN_COINS = 880;      // kredit olish uchun kamida shuncha coin hisobda
 export const CREDIT_DEFAULT_INSTALLMENTS = 4;
+export const CREDIT_INTEREST_PCT = 10;    // kredit foizi (qarz qaytarishda; inflyatsiya↓ + bank barqarorligi)
+export const CREDIT_MAX_PRINCIPAL = 100000; // kredit limiti
 
 export function activeCredit(userId: string): CoinCredit | null {
   return StorageService.getCredits().find(c => c.userId === userId && c.status === 'active') || null;
@@ -21,12 +23,13 @@ export function takeCredit(user: User, principal: number, installments = CREDIT_
   if (!Number.isFinite(p) || p <= 0) return { success: false, message: 'Kredit summasini to‘g‘ri kiriting!' };
   const check = canTakeCredit(user);
   if (!check.ok) return { success: false, message: check.reason || 'Kredit berilmadi.' };
+  if (p > CREDIT_MAX_PRINCIPAL) return { success: false, message: `Kredit limiti ${CREDIT_MAX_PRINCIPAL} coin.` };
   const n = Math.max(1, Math.floor(installments));
 
-  // qarz hisobga qo'shiladi
-  StorageService.addCoinsAndXp(user.id, p, 0);
+  // qarz hisobga qo'shiladi (kunlik earn cap'dan MUSTASNO — kredit)
+  StorageService.addCoinsAndXp(user.id, p, 0, undefined, { bypassCap: true });
 
-  const total = p; // halol: foizsiz
+  const total = Math.ceil(p * (1 + CREDIT_INTEREST_PCT / 100)); // +foiz qaytariladi
   const credit: CoinCredit = {
     id: 'cr_' + Date.now() + Math.random().toString(36).slice(2, 5),
     userId: user.id,
@@ -67,9 +70,9 @@ export function payInstallment(userId: string): { success: boolean; message: str
 export const SPINS_PER_DAY = 3;
 
 export const WHEEL_SEGMENTS: WheelSegment[] = [
-  { key: 'c1', label: '1 coin', coins: 1, weight: 45, color: '#22d3ee' },
-  { key: 'c100', label: '100 coin', coins: 100, weight: 30, color: '#3b82f6' },
-  { key: 'c500', label: '500 coin', coins: 500, weight: 15, color: '#a855f7' },
+  { key: 'c1', label: '1 coin', coins: 1, weight: 50, color: '#22d3ee' },
+  { key: 'c100', label: '100 coin', coins: 100, weight: 28, color: '#3b82f6' },
+  { key: 'c500', label: '500 coin', coins: 500, weight: 12, color: '#a855f7' },
   { key: 'unlucky', label: 'Omadsizlik', coins: 0, weight: 10, color: '#64708b' },
   // 7000 coin — ko'rsatiladi, LEKIN xech qachon tushmaydi (weight=0, never)
   { key: 'c7000', label: '7000 coin (xech qachon tushmaydi)', coins: 7000, weight: 0, never: true, color: '#f59e0b' },

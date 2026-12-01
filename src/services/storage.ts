@@ -560,7 +560,8 @@ const KEYS = {
   VIJDON: 'maktab29_vijdon_v4',
   TEAMS: 'maktab29_teams_v4',
   CREDITS: 'maktab29_credits_v4',
-  SPINS: 'maktab29_spins_v4'
+  SPINS: 'maktab29_spins_v4',
+  DAILY_EARN: 'maktab29_daily_earn_v4'
 };
 
 // API bazaviy manzili: Django (Render) backend yoki lokal server. Bo'sh = nisbiy /api.
@@ -944,12 +945,30 @@ export const StorageService = {
     return updated;
   },
 
-  addCoinsAndXp(userId: string, coinsDelta: number, xpDelta: number, badgeToUnlock?: string): User | null {
+  // DAILY_COIN_CAP: kunlik ijobiy coin earn cheklovi (inflyatsiya↓). opts.bypassCap manfiy/transfer/kredit uchun.
+  DAILY_COIN_CAP: 600,
+
+  addCoinsAndXp(userId: string, coinsDelta: number, xpDelta: number, badgeToUnlock?: string, opts?: { bypassCap?: boolean }): User | null {
     const users = this.getUsers();
     const user = users.find(u => u.id === userId);
     if (!user) return null;
 
-    user.coins = Math.max(0, user.coins + coinsDelta);
+    let appliedCoins = coinsDelta;
+    // ijobiy earningni kunlik cap bilan cheklash (manfiy/transfer/kredit tegmaydi; opts.bypassCap)
+    if (coinsDelta > 0 && !opts?.bypassCap) {
+      const today = new Date().toISOString().split('T')[0];
+      const earnKey = (KEYS as Record<string, string>).DAILY_EARN;
+      const map = getStorage<Record<string, Record<string, number>>>(earnKey, {});
+      const used = map[userId]?.[today] || 0;
+      const room = Math.max(0, (this.DAILY_COIN_CAP ?? 600) - used);
+      appliedCoins = Math.min(coinsDelta, room);
+      if (appliedCoins !== coinsDelta || appliedCoins > 0) {
+        const next = { ...map, [userId]: { ...(map[userId] || {}), [today]: used + appliedCoins } };
+        try { localStorage.setItem(earnKey, JSON.stringify(next)); } catch { /* ignore */ }
+      }
+    }
+
+    user.coins = Math.max(0, user.coins + appliedCoins);
     user.xp = Math.max(0, user.xp + xpDelta);
     user.level = calculateLevel(user.xp);
 
