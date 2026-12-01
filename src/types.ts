@@ -192,6 +192,28 @@ export interface LibraryBook {
   readCount?: number;
 }
 
+// Bank: coin kredit + bo'lib to'lash
+export type CreditStatus = 'active' | 'paid';
+export interface CoinCredit {
+  id: string;
+  userId: string;
+  principal: number;       // qarz (coin)
+  total: number;           // jami to'lanadigan (coin)
+  paid: number;            // to'langan
+  remaining: number;       // qolgan
+  installmentAmount: number; // har bo'lib (coin)
+  installmentsTotal: number;
+  installmentsPaid: number;
+  status: CreditStatus;
+  createdAt: string;
+  paidAt?: string;
+}
+
+// Baraban (spin wheel)
+export type WheelKey = 'c1' | 'c100' | 'c500' | 'c7000' | 'unlucky';
+export interface WheelSegment { key: WheelKey; label: string; coins: number; weight: number; never?: boolean; color: string }
+export interface SpinState { userId: string; date: string; used: number }
+
 // Jamoa (o'quvchi o'zi yaratadi)
 export interface Team {
   id: string;

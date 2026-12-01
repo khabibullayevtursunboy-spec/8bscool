@@ -45,6 +45,7 @@ const MarketplacePanel = React.lazy(() => import('./components/MarketplacePanel'
 const WalletPanel = React.lazy(() => import('./components/WalletPanel').then(m => ({ default: m.WalletPanel })));
 const VijdonPanel = React.lazy(() => import('./components/VijdonPanel').then(m => ({ default: m.VijdonPanel })));
 const TeamsPanel = React.lazy(() => import('./components/TeamsPanel').then(m => ({ default: m.TeamsPanel })));
+const BankPanel = React.lazy(() => import('./components/BankPanel').then(m => ({ default: m.BankPanel })));
 import {
   Swords,
   Trophy,
@@ -248,7 +249,8 @@ const PAGE_NAMES: Record<string, string> = {
   marketplace: 'Savdo — O\u0027quvchilar bozori',
   wallet: 'Hamyon — Coin almashish & sotib olish',
   vijdon: 'Vijdon burchagi',
-  teams: 'Jamoalar'
+  teams: 'Jamoalar',
+  bank: 'Bank — Kredit & Baraban'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -1091,6 +1093,11 @@ export default function App() {
         {/* TAB: JAMOALAR (o'quvchi o'zi jamoa yaratadi) */}
         {activeTab === 'teams' && (
           <TeamsPanel currentUser={currentUser} />
+        )}
+
+        {/* TAB: BANK (coin kredit + baraban) */}
+        {activeTab === 'bank' && (
+          <BankPanel currentUser={currentUser} onUserUpdated={(u) => setCurrentUser(u)} />
         )}
 
         {/* TAB: TESTLAR */}
