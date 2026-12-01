@@ -772,6 +772,14 @@ function setStorage<T>(key: string, value: T): void {
 }
 
 // 5-xonali noyob o'quvchi ID raqami (10000-99999)
+// Haftalik jamoa reytingi uchun hafta boshi (Dushanba, ISO date)
+export function weekStartISO(d = new Date()): string {
+  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const diff = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - diff);
+  return date.toISOString().split('T')[0];
+}
+
 export function genStudentNumber(taken: Set<string> = new Set()): string {
   let n: string;
   do { n = String(Math.floor(10000 + Math.random() * 90000)); } while (taken.has(n));
@@ -962,7 +970,7 @@ export const StorageService = {
   // DAILY_COIN_CAP: kunlik ijobiy coin earn cheklovi (inflyatsiya↓). opts.bypassCap manfiy/transfer/kredit uchun.
   DAILY_COIN_CAP: 600,
 
-  addCoinsAndXp(userId: string, coinsDelta: number, xpDelta: number, badgeToUnlock?: string, opts?: { bypassCap?: boolean }): User | null {
+  addCoinsAndXp(userId: string, coinsDelta: number, xpDelta: number, badgeToUnlock?: string, opts?: { bypassCap?: boolean; bypassTeamShare?: boolean }): User | null {
     const users = this.getUsers();
     const user = users.find(u => u.id === userId);
     if (!user) return null;
@@ -985,6 +993,7 @@ export const StorageService = {
     user.coins = Math.max(0, user.coins + appliedCoins);
     user.xp = Math.max(0, user.xp + xpDelta);
     user.level = calculateLevel(user.xp);
+    const teamShareEarned = appliedCoins; // shu hisoblagan earning'ni eslab qolamiz
 
     if (badgeToUnlock && !user.badges.includes(badgeToUnlock)) {
       user.badges.push(badgeToUnlock);
@@ -995,7 +1004,33 @@ export const StorageService = {
     }
 
     this.saveUsers(users);
+    // JAMOA 25% ULUSH: haqiqiy earning bo'lsa, a'zo bo'lgan jamoalarga share
+    if (teamShareEarned > 0 && !opts?.bypassTeamShare) this.applyTeamShare(userId, teamShareEarned);
     return user;
+  },
+
+  // JAMOA COIN SHARE: TEAM_SHARE_PCT% jamoaga o'tadi (faqat a'zo). student keeps full + team +share.
+  TEAM_SHARE_PCT: 25,
+  applyTeamShare(userId: string, coinsEarned: number) {
+    const amount = Math.floor(coinsEarned);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    const share = Math.floor(amount * (this.TEAM_SHARE_PCT / 100));
+    if (share <= 0) return;
+    const list = this.getTeams();
+    let changed = false;
+    for (let i = 0; i < list.length; i++) {
+      if (!list[i].memberIds.includes(userId)) continue;
+      const ws = weekStartISO();
+      const t = list[i];
+      list[i] = {
+        ...t,
+        weekStart: t.weekStart === ws ? (t.weekStart || ws) : ws,
+        weeklyCoins: (t.weekStart === ws ? (t.weeklyCoins || 0) : 0) + share,
+        coins: (t.coins || 0) + share,
+      };
+      changed = true;
+    }
+    if (changed) this.saveTeams(list);
   },
 
   // QUESTIONS
@@ -1719,6 +1754,7 @@ export const StorageService = {
     user.xp += promo.xp;
     user.level = calculateLevel(user.xp);
     this.saveUsers(users);
+    if (promo.coins > 0) this.applyTeamShare(user.id, promo.coins);
 
     return { 
       success: true, 
@@ -1977,6 +2013,7 @@ export const StorageService = {
     }
 
     this.saveUsers(users);
+    this.applyTeamShare(userId, reward.coins);
 
     return {
       success: true,

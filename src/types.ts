@@ -223,6 +223,10 @@ export interface Team {
   memberIds: string[];   // a'zolar
   inviteCode: string;    // qo'shilish kodi
   createdAt: string;
+  // --- kengaytmalar: jamoa coin + reyting ---
+  coins?: number;        // jamoa jami coin (a'zolardan 25% ulush)
+  weeklyCoins?: number;  // bu haftada yig'ilgan
+  weekStart?: string;    // hafta boshi (ISO date)
 }
 
 export interface SchoolClass {

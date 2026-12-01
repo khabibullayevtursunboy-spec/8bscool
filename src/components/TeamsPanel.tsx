@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { User } from '../types';
-import { teams } from '../services/teams';
+import { teams, getTeamLeaderboard, getTeamOfWeek, getWeeklyBattlePair, TEAM_SHARE_PCT } from '../services/teams';
 import { StorageService } from '../services/storage';
-import { Users, Plus, Copy, Check, LogOut, Trash2, KeyRound } from 'lucide-react';
+import { Users, Plus, Copy, Check, LogOut, Trash2, KeyRound, Trophy, Swords } from 'lucide-react';
 
 // Jamoa: o'quvchi o'zi jamoa yaratadi (admin shart emas), kod bilan taklif.
 export const TeamsPanel: React.FC<{ currentUser: User }> = ({ currentUser }) => {
@@ -83,6 +83,51 @@ export const TeamsPanel: React.FC<{ currentUser: User }> = ({ currentUser }) => 
           );
         })}
       </div>
+
+      {/* JAMOA REYTINGI + HAFTALIK BELLASHUV + HAFTA JAMOASI */}
+      <TeamLeaderboard />
+    </div>
+  );
+};
+
+const TeamLeaderboard: React.FC = () => {
+  const [period, setPeriod] = useState<'total' | 'weekly'>('weekly');
+  const rows = getTeamLeaderboard(period);
+  const tow = getTeamOfWeek();
+  const battle = getWeeklyBattlePair();
+  return (
+    <div className="game-card p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h3 className="font-bold flex items-center gap-1.5"><Trophy className="w-5 h-5 text-amber-500" /> Jamoalar reytingi</h3>
+        <div className="flex gap-1 text-xs p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <button onClick={() => setPeriod('weekly')} className={`px-2 py-1 rounded ${period === 'weekly' ? 'bg-white dark:bg-slate-900 font-bold' : ''}`}>Hafta</button>
+          <button onClick={() => setPeriod('total')} className={`px-2 py-1 rounded ${period === 'total' ? 'bg-white dark:bg-slate-900 font-bold' : ''}`}>Jami</button>
+        </div>
+      </div>
+      <p className="text-[11px] text-slate-500">A'zo o'quvchi coin yig'sa, <b>{TEAM_SHARE_PCT}%</b> jamoaga qo'shiladi.</p>
+
+      {/* Hafta jamoasi */}
+      {period === 'weekly' && tow && (
+        <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold flex items-center gap-1.5"><Trophy className="w-4 h-4" /> Hafta jamoasi: {tow.name} ({tow.weeklyCoins} coin)</div>
+      )}
+
+      {/* Haftalik bellashuv: reyting birinchi 2 ta jamoa */}
+      {period === 'weekly' && battle && (
+        <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-sm flex items-center gap-2 flex-wrap">
+          <Swords className="w-4 h-4 text-indigo-500" /> Haftalik bellashuv: <b>{battle[0].name}</b> vs <b>{battle[1].name}</b> — reyting birinchilarni bellashadi.
+        </div>
+      )}
+
+      {rows.length === 0 ? <p className="text-slate-500 text-sm">Hali jamoa yo'q.</p> : (
+        <ol className="space-y-1">
+          {rows.map(r => (
+            <li key={r.id} className="flex items-center justify-between text-sm p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+              <span className="flex items-center gap-2"><span className="font-mono text-slate-400 w-5">#{r.rank}</span>{r.name} <span className="text-[11px] text-slate-400">{r.members} a'zo</span></span>
+              <span className="font-black text-amber-600">{period === 'weekly' ? r.weeklyCoins : r.coins} coin</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 };

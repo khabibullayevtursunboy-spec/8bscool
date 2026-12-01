@@ -18,6 +18,7 @@ export const teams = {
       memberIds: [user.id],
       inviteCode: genInviteCode(),
       createdAt: new Date().toISOString(),
+      coins: 0, weeklyCoins: 0, weekStart: weekStartISO(),
     };
     StorageService.addTeam(team);
     return { success: true, message: `"${clean}" jamoasi yaratildi!`, team };
@@ -54,3 +55,46 @@ export const teams = {
     return { success: true, message: 'Jamoa o‘chirildi.' };
   },
 };
+
+// ================= JAMOA COIN + REYTING + HAFTALIK BELLASHUV =================
+export const TEAM_SHARE_PCT = 25; // o'quvchi coin yeganda shuncha % jamoaga qo'shiladi (faqat a'zo bo'lsa). StorageService.applyTeamShare.
+
+function weekStartISO(d = new Date()): string {
+  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = date.getUTCDay(); // 0=Yak..6=Shan
+  const diff = (day + 6) % 7;   // Dushanba hafta boshi
+  date.setUTCDate(date.getUTCDate() - diff);
+  return date.toISOString().split('T')[0];
+}
+
+/** Har haftada `weeklyCoins`ni 0 ga qaytarish (yangi hafta boshida). */
+export function resetWeeklyIfNewWeek(team: Team): Team {
+  const ws = weekStartISO();
+  if (team.weekStart !== ws) return { ...team, weeklyCoins: 0, weekStart: ws };
+  return team;
+}
+
+export interface TeamRankRow { id: string; name: string; members: number; coins: number; weeklyCoins: number; rank: number }
+
+/** Jamoalar reytingi. period='total'|'weekly'. */
+export function getTeamLeaderboard(period: 'total' | 'weekly' = 'total'): TeamRankRow[] {
+  const list = StorageService.getTeams().map(resetWeeklyIfNewWeek);
+  const field = period === 'weekly' ? 'weeklyCoins' : 'coins';
+  const sorted = [...list].sort((a, b) => (b[field] || 0) - (a[field] || 0));
+  return sorted.map((t, i) => ({ id: t.id, name: t.name, members: t.memberIds.length, coins: t.coins || 0, weeklyCoins: t.weeklyCoins || 0, rank: i + 1 }));
+}
+
+/** Hafta jamoasi: shu hafta eng ko'p coin yig'gan jamoa. */
+export function getTeamOfWeek(): TeamRankRow | null {
+  const rows = getTeamLeaderboard('weekly');
+  return rows.length && rows[0].weeklyCoins > 0 ? rows[0] : null;
+}
+
+/** Haftalik bellashuv: reyting birinchi bo'lgan 2 ta jamoa bellashadi. */
+export function getWeeklyBattlePair(): [TeamRankRow, TeamRankRow] | null {
+  const rows = getTeamLeaderboard('weekly').filter(r => r.weeklyCoins > 0);
+  if (rows.length < 2) return null;
+  return [rows[0], rows[1]];
+}
+
+export { weekStartISO };

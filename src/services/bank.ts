@@ -27,7 +27,7 @@ export function takeCredit(user: User, principal: number, installments = CREDIT_
   const n = Math.max(1, Math.floor(installments));
 
   // qarz hisobga qo'shiladi (kunlik earn cap'dan MUSTASNO — kredit)
-  StorageService.addCoinsAndXp(user.id, p, 0, undefined, { bypassCap: true });
+  StorageService.addCoinsAndXp(user.id, p, 0, undefined, { bypassCap: true, bypassTeamShare: true });
 
   const total = Math.ceil(p * (1 + CREDIT_INTEREST_PCT / 100)); // +foiz qaytariladi
   const credit: CoinCredit = {
