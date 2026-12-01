@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import fs from 'fs';
@@ -52,7 +52,7 @@ const PROTECTED_SECTIONS = new Set(['teacher_accounts']);
 const SYNC_SECTIONS = new Set([
   'settings', 'questions', 'schedule', 'teachers', 'library', 'promos',
   'announcements', 'homework', 'quests', 'rooms', 'board_rooms',
-  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts', 'classifieds', 'vijdon',
+  'classes', 'notifications', 'quest_progress', 'users', 'teacher_accounts', 'classifieds', 'vijdon', 'teams',
 ]);
 const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -120,7 +120,7 @@ app.post('/api/data/sync', async (req, res) => {
   const sections = [
     'settings', 'questions', 'schedule', 'teachers',
     'library', 'promos', 'announcements', 'homework',
-    'quests', 'rooms', 'board_rooms', 'classes', 'notifications', 'classifieds', 'vijdon',
+    'quests', 'rooms', 'board_rooms', 'classes', 'notifications', 'classifieds', 'vijdon', 'teams',
   ];
   for (const s of sections) {
     if ((db[s] === undefined || (Array.isArray(db[s]) && (db[s] as unknown[]).length === 0)) && clientPayload[s]) {
@@ -191,3 +191,4 @@ async function startServer() {
 }
 
 startServer();
+

@@ -3,11 +3,9 @@ import App from './App.tsx';
 import './index.css';
 import './mobile.css'; // mobil layout + reduced-motion + safe-area
 import { initViewportMode } from './services/desktopMode';
-import { initGraphics } from './services/graphics';
 
 // Viewport rejimini (mobil/desktop) darhol tiklash — layout sakrashining oldini oladi
 initViewportMode();
-initGraphics();
 // Ko'rinish sozlamalari tiklash: animatsiya, shrift o'lchami
 try {
   if (localStorage.getItem('maktab29_anim') === 'off') document.documentElement.classList.add('no-anim');

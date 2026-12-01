@@ -44,6 +44,7 @@ const ProgressDashboard = React.lazy(() => import('./components/ProgressDashboar
 const MarketplacePanel = React.lazy(() => import('./components/MarketplacePanel').then(m => ({ default: m.MarketplacePanel })));
 const WalletPanel = React.lazy(() => import('./components/WalletPanel').then(m => ({ default: m.WalletPanel })));
 const VijdonPanel = React.lazy(() => import('./components/VijdonPanel').then(m => ({ default: m.VijdonPanel })));
+const TeamsPanel = React.lazy(() => import('./components/TeamsPanel').then(m => ({ default: m.TeamsPanel })));
 import {
   Swords,
   Trophy,
@@ -246,7 +247,8 @@ const PAGE_NAMES: Record<string, string> = {
   progress: 'Mening Progressim',
   marketplace: 'Savdo — O\u0027quvchilar bozori',
   wallet: 'Hamyon — Coin almashish & sotib olish',
-  vijdon: 'Vijdon burchagi'
+  vijdon: 'Vijdon burchagi',
+  teams: 'Jamoalar'
 };
 
 /* ---------- Kunlik savol: har bir foydalanuvchi yechgan savollarni eslab qolish ---------- */
@@ -1084,6 +1086,11 @@ export default function App() {
         {/* TAB: VIJDON BURCHAGI (coin evaziga mahsulot; admin qo'shadi) */}
         {activeTab === 'vijdon' && (
           <VijdonPanel currentUser={currentUser} onUserUpdated={(u) => setCurrentUser(u)} />
+        )}
+
+        {/* TAB: JAMOALAR (o'quvchi o'zi jamoa yaratadi) */}
+        {activeTab === 'teams' && (
+          <TeamsPanel currentUser={currentUser} />
         )}
 
         {/* TAB: TESTLAR */}

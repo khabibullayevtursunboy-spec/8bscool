@@ -21,7 +21,8 @@ import {
   SchoolClass,
   AppNotification,
   ClassifiedItem,
-  VijdonProduct
+  VijdonProduct,
+  Team
 } from '../types';
 
 // XAVFSIZLIK: parol kodda hardcoded qilinmaydi. Seeded akkaunt paroli env'dan.
@@ -554,7 +555,8 @@ const KEYS = {
   ANSWER_LOG: 'maktab29_answer_log_v4',
   AUDIT: 'maktab29_audit_v4',
   CLASSIFIEDS: 'maktab29_classifieds_v4',
-  VIJDON: 'maktab29_vijdon_v4'
+  VIJDON: 'maktab29_vijdon_v4',
+  TEAMS: 'maktab29_teams_v4'
 };
 
 // API bazaviy manzili: Django (Render) backend yoki lokal server. Bo'sh = nisbiy /api.
@@ -579,6 +581,7 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.QUEST_PROGRESS]: 'quest_progress',
   [KEYS.CLASSIFIEDS]: 'classifieds',
   [KEYS.VIJDON]: 'vijdon',
+  [KEYS.TEAMS]: 'teams',
   // users synced but passwords scrubbed; local password preserved on merge
   [KEYS.USERS]: 'users'
 };
@@ -2103,6 +2106,13 @@ export const StorageService = {
   addVijdonProduct(product: VijdonProduct) { this.saveVijdonProducts([product, ...this.getVijdonProducts()]); },
   updateVijdonProduct(updated: VijdonProduct) { this.saveVijdonProducts(this.getVijdonProducts().map(p => (p.id === updated.id ? updated : p))); },
   removeVijdonProduct(id: string) { this.saveVijdonProducts(this.getVijdonProducts().filter(p => p.id !== id)); },
+
+  // ================= JAMOA (o'quvchi o'zi yaratadi) =================
+  getTeams(): Team[] { return getStorage<Team[]>(KEYS.TEAMS, []); },
+  saveTeams(list: Team[]) { setStorage(KEYS.TEAMS, list); },
+  addTeam(team: Team) { this.saveTeams([team, ...this.getTeams()]); },
+  updateTeam(updated: Team) { this.saveTeams(this.getTeams().map(t => (t.id === updated.id ? updated : t))); },
+  removeTeam(id: string) { this.saveTeams(this.getTeams().filter(t => t.id !== id)); },
 
   // ================= BACKUP / RESTORE =================
   exportAll(): Record<string, unknown> {

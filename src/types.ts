@@ -192,6 +192,17 @@ export interface LibraryBook {
   readCount?: number;
 }
 
+// Jamoa (o'quvchi o'zi yaratadi)
+export interface Team {
+  id: string;
+  name: string;
+  ownerId: string;       // kim yaratdi
+  ownerName: string;
+  memberIds: string[];   // a'zolar
+  inviteCode: string;    // qo'shilish kodi
+  createdAt: string;
+}
+
 export interface SchoolClass {
   id: string;
   name: string;          // masalan "8-B"
