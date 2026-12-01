@@ -382,6 +382,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     }
   };
 
+  const handleDeleteUser = (userId: string, fullName: string) => {
+    if (!window.confirm(`"${fullName}" akkauntini o'chirmoqchimisiz? Bu amalni qaytarib bo'lmaydi.`)) return;
+    StorageService.deleteUser(userId);
+    setUsers(StorageService.getUsers());
+    onDataChanged();
+  };
+
   // ---------------------------------------------
   // HANDLERS: SITE TEXTS
   // ---------------------------------------------
@@ -1339,6 +1346,16 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             </option>
                           ))}
                         </select>
+
+                        {/* O'chirish */}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteUser(user.id, user.fullName)}
+                          className="px-2.5 py-1 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-lg cursor-pointer flex items-center gap-1"
+                          title="Akkauntni o'chirish"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> O'chirish
+                        </button>
                       </div>
                     </div>
                   ))}

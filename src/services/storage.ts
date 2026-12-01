@@ -917,6 +917,20 @@ export const StorageService = {
     setStorage(KEYS.USERS, users);
   },
 
+  // Admin: akkauntni o'chirish (+ team/class roster tozalash; joriy sessiya tozalanadi)
+  deleteUser(id: string) {
+    const users = this.getUsers().filter(u => u.id !== id);
+    this.saveUsers(users);
+    // jamoa/sinf a'zoligini tozalash
+    const teams = this.getTeams().map(t => ({ ...t, memberIds: t.memberIds.filter(m => m !== id), ownerId: t.ownerId === id ? (t.memberIds.find(m => m !== id) || t.ownerId) : t.ownerId }));
+    this.saveTeams(teams.filter(t => t.memberIds.length > 0 || t.ownerId !== id));
+    const classes = this.getClasses().map(c => ({ ...c, studentIds: c.studentIds.filter(s => s !== id), teacherIds: c.teacherIds.filter(t => t !== id) }));
+    this.saveClasses(classes);
+    // joriy foydalanuvchi bo'lsa tozalash
+    if (localStorage.getItem(KEYS.CURRENT_USER_ID) === id) this.setCurrentUserId(null);
+    this.audit('admin_delete_user', id);
+  },
+
   getCurrentUser(): User | null {
     const currentId = localStorage.getItem(KEYS.CURRENT_USER_ID);
     if (!currentId) return null;
