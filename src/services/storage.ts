@@ -582,6 +582,7 @@ const KEY_TO_SECTION_MAP: Record<string, string> = {
   [KEYS.ROOMS]: 'rooms',
   [KEYS.QUESTS]: 'quests',
   [KEYS.HOMEWORK]: 'homework',
+  [KEYS.REVIEWS]: 'reviews',
   [KEYS.BOARD_ROOMS]: 'board_rooms',
   [KEYS.CLASSES]: 'classes',
   [KEYS.NOTIFICATIONS]: 'notifications',
