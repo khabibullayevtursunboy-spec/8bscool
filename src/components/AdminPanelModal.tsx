@@ -929,7 +929,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       type="text"
                       value={newBookTitle}
                       onChange={(e) => setNewBookTitle(e.target.value)}
-                      placeholder="masalan: KHUMCHA Texnologiya Asoslari"
+                      placeholder="masalan: KHUMCHA Asoslari"
                       required
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white"
                     />

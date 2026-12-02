@@ -230,7 +230,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
           <div>
             <h1 className="font-display font-extrabold text-sm sm:text-lg text-slate-900 dark:text-white leading-tight">
-              KHUMCHA Texnologiya
+              KHUMCHA
             </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden xs:block">
               O'quvchilar intellektual va multiplayer tizimi
@@ -592,12 +592,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div
           onClick={handleTursunboyClick}
           className="text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors select-none cursor-pointer inline-block px-3 py-1 rounded-lg"
-          title="KHUMCHA Texnologiya Portali"
+          title="KHUMCHA"
         >
           Made in Tursunboy
         </div>
         <p className="text-[11px] text-slate-400">
-          © 2026 KHUMCHA. KHUMCHA Texnologiya fani platformasi.
+          © 2026 KHUMCHA. KHUMCHA platformasi.
         </p>
       </footer>
 

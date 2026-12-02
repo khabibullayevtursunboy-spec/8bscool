@@ -164,7 +164,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Sozlamalar & Promokod
               </h3>
               <p className="text-xs text-blue-400 font-bold">
-                KHUMCHA Texnologiya fani portali
+                KHUMCHA portali
               </p>
             </div>
           </div>
@@ -273,7 +273,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-950/50 to-indigo-950/50 border-2 border-blue-500/30 text-xs text-slate-300 space-y-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
             <p className="font-black text-blue-400 flex items-center gap-1.5">
               <Wrench className="w-4 h-4 text-blue-400" />
-              KHUMCHA Texnologiya Fani
+              KHUMCHA
             </p>
             <p className="leading-relaxed text-[11px] text-slate-400 font-medium">
               Tokarlik stanoklari, duradgorlik, chilangarlik, elektrotexnika va texnologik xaritalar bo'yicha interaktiv darslik va savol-javob maydoni.

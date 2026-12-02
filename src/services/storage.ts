@@ -118,7 +118,7 @@ export const ALL_BADGES: BadgeInfo[] = [
   }
 ];
 
-// KHUMCHA Texnologiya fani bo'yicha maxsus tuzilgan test savollari (To'g'ri javoblar aralashgan)
+// KHUMCHA bo'yicha maxsus tuzilgan test savollari (To'g'ri javoblar aralashgan)
 export const INITIAL_QUESTIONS: TestQuestion[] = [
   {
     id: 'q1',
@@ -376,7 +376,7 @@ export const INITIAL_PROMOCODES: PromoCode[] = [
 export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann1',
-    title: 'KHUMCHAda Fanlar Bo\'yicha 1v1 Intellektual Duel Ligasi Boshlandi!',
+    title: 'KHUMCHA Fanlar Bo\'yicha 1v1 Intellektual Duel Ligasi Boshlandi!',
     content: 'O\'quvchilar endi do\'stlari bilan online savol-javob duelida bellashib, maktab reytingida yuqoriga ko\'tarilishi va maxsus nishonlarni ochishi mumkin!',
     date: '26 Oktyabr, 2026',
     type: 'event',
@@ -526,11 +526,11 @@ export const INITIAL_SHOP_ITEMS: ShopItem[] = [
 ];
 
 export const INITIAL_SETTINGS: SiteSettings = {
-  schoolName: "KHUMCHA Texnologiya Portali",
-  heroTitle: "KHUMCHA Texnologiya Fani & Multiplayer Portali",
+  schoolName: "KHUMCHA",
+  heroTitle: "KHUMCHA",
   heroSubtitle: "KHUMCHA uchun texnologiya, duradgorlik, chilangarlik, elektrotexnika va texnologik xaritalar bo'yicha interaktiv bellashuv va ta'lim tizimi.",
   motto: "Hunarni o'rgan, mohir usta bo'l!",
-  footerText: "© 2026 KHUMCHA. KHUMCHA Texnologiya ta'limi. Made in Tursunboy."
+  footerText: "© 2026 KHUMCHA. KHUMCHA ta'limi. Made in Tursunboy."
 };
 
 const KEYS = {

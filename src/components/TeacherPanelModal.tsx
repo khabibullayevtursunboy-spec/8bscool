@@ -203,7 +203,7 @@ export const TeacherPanelModal: React.FC<TeacherPanelModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-emerald-200/80">
-                KHUMCHA Ta'lim va Boshqaruv Tizimi • O'qituvchi Boshqaruv Kabineti
+                KHUMCHA va Boshqaruv Tizimi • O'qituvchi Boshqaruv Kabineti
               </p>
             </div>
           </div>
