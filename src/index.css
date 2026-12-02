@@ -942,7 +942,7 @@ input:focus, textarea:focus, select:focus {
 
 }
 
-/* ===== 8-SINF GAMING PORTAL ===== */
+/* ===== KHUMCHA GAMING PORTAL ===== */
 
 .gaming-portal-title {
 
@@ -1132,7 +1132,7 @@ html:not(.dark) .gaming-portal-title {
 
 }
 
-/* ===== 8-SINF GAMING NAVBAR ===== */
+/* ===== KHUMCHA GAMING NAVBAR ===== */
 
 .gaming-navbar {
 
@@ -2268,7 +2268,7 @@ button {
     transition-duration: .01ms !important;
   }
 }
-/* NEXUS / 8B ARENA — design refresh
+/* KHUMCHA / 8B ARENA — design refresh
    Import this file AFTER the existing index.css.
 */
 
@@ -2704,7 +2704,7 @@ main > div { min-width: 0; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* NEXUS Leaderboard — add after nexus-design.css */
+/* KHUMCHA Leaderboard — add after nexus-design.css */
 .leaderboard-page { color: #17233a; }
 .dark .leaderboard-page { color: #edf3ff; }
 .leaderboard-hero {
@@ -2889,3 +2889,8 @@ main > div { min-width: 0; }
   .leaderboard-podium-card h3 { font-size:8px; }
   .leaderboard-row-meta { flex-wrap:wrap; }
 }
+
+/* KHUMCHA logo + accent */
+.nx-logo{width:32px;height:32px;border-radius:9px;flex:none;box-shadow:0 4px 12px -4px rgba(99,102,241,.5)}
+.nx-brand-txt b{letter-spacing:.02em}
+.khumcha-gradient{background:linear-gradient(135deg,#6366f1,#a855f7,#ec4899)}

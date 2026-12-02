@@ -264,7 +264,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       title: newBookTitle.trim(),
       subject: newBookSubject,
       grade: newBookGrade,
-      author: newBookAuthor.trim() || '29-Maktab Ustozlari',
+      author: newBookAuthor.trim() || 'KHUMCHA Ustozlari',
       pages: Number(newBookPages) || 160,
       summary: newBookSummary.trim() || 'Elektron darslik va amaliy qo\'llanma.',
       readTime: newBookReadTime.trim() || '3 soat',
@@ -929,7 +929,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       type="text"
                       value={newBookTitle}
                       onChange={(e) => setNewBookTitle(e.target.value)}
-                      placeholder="masalan: 8-Sinf Texnologiya Asoslari"
+                      placeholder="masalan: KHUMCHA Texnologiya Asoslari"
                       required
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white"
                     />

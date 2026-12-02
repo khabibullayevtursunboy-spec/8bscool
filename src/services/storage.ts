@@ -118,7 +118,7 @@ export const ALL_BADGES: BadgeInfo[] = [
   }
 ];
 
-// 8-Sinf Texnologiya fani bo'yicha maxsus tuzilgan test savollari (To'g'ri javoblar aralashgan)
+// KHUMCHA Texnologiya fani bo'yicha maxsus tuzilgan test savollari (To'g'ri javoblar aralashgan)
 export const INITIAL_QUESTIONS: TestQuestion[] = [
   {
     id: 'q1',
@@ -339,7 +339,7 @@ export const INITIAL_PROMOCODES: PromoCode[] = [
     active: true,
     maxUses: 1000,
     usedCount: 15,
-    description: '8-sinf Texnologiya fani maxsus promokodi!'
+    description: 'KHUMCHA fani maxsus promokodi!'
   },
   {
     id: 'promo2',
@@ -369,14 +369,14 @@ export const INITIAL_PROMOCODES: PromoCode[] = [
     active: true,
     maxUses: 2000,
     usedCount: 35,
-    description: '29-Maktab o\'quvchilari uchun umumiy promokod.'
+    description: 'KHUMCHA o\'quvchilari uchun umumiy promokod.'
   }
 ];
 
 export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann1',
-    title: '29-Maktabda Fanlar Bo\'yicha 1v1 Intellektual Duel Ligasi Boshlandi!',
+    title: 'KHUMCHAda Fanlar Bo\'yicha 1v1 Intellektual Duel Ligasi Boshlandi!',
     content: 'O\'quvchilar endi do\'stlari bilan online savol-javob duelida bellashib, maktab reytingida yuqoriga ko\'tarilishi va maxsus nishonlarni ochishi mumkin!',
     date: '26 Oktyabr, 2026',
     type: 'event',
@@ -526,11 +526,11 @@ export const INITIAL_SHOP_ITEMS: ShopItem[] = [
 ];
 
 export const INITIAL_SETTINGS: SiteSettings = {
-  schoolName: "29-Maktab 8-Sinf Texnologiya Portali",
-  heroTitle: "8-Sinf Texnologiya Fani & Multiplayer Portali",
-  heroSubtitle: "29-sonli maktab 8-sinf o'quvchilari uchun texnologiya, duradgorlik, chilangarlik, elektrotexnika va texnologik xaritalar bo'yicha interaktiv bellashuv va ta'lim tizimi.",
+  schoolName: "KHUMCHA Texnologiya Portali",
+  heroTitle: "KHUMCHA Texnologiya Fani & Multiplayer Portali",
+  heroSubtitle: "KHUMCHA uchun texnologiya, duradgorlik, chilangarlik, elektrotexnika va texnologik xaritalar bo'yicha interaktiv bellashuv va ta'lim tizimi.",
   motto: "Hunarni o'rgan, mohir usta bo'l!",
-  footerText: "© 2026 29-sonli maktab. 8-Sinf Texnologiya ta'limi. Made in Tursunboy."
+  footerText: "© 2026 KHUMCHA. KHUMCHA Texnologiya ta'limi. Made in Tursunboy."
 };
 
 const KEYS = {
@@ -2217,7 +2217,7 @@ export const StorageService = {
         try { out[k] = scrubSecrets(JSON.parse(raw)); } catch { out[k] = raw; }
       }
     }
-    return { app: '8class', exportedAt: new Date().toISOString(), data: out };
+    return { app: 'KHUMCHA', exportedAt: new Date().toISOString(), data: out };
   },
   importAll(payload: { data?: Record<string, unknown> } | Record<string, unknown>): { success: boolean; message: string } {
     try {

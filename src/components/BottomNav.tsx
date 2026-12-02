@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * NEXUS ARENA — pastki dok va butun ekranli "Arena" launcheri.
+ * KHUMCHA ARENA — pastki dok va butun ekranli "Arena" launcheri.
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -197,7 +197,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, setActiveTab })
         <div className="nd-launch-panel" role="dialog" aria-label="Barcha bo'limlar">
           <div className="nd-head">
             <div>
-              <div className="nd-kicker"><Gamepad2 size={13} /> NEXUS ARENA</div>
+              <div className="nd-kicker"><Gamepad2 size={13} /> KHUMCHA ARENA</div>
               <h2>Qayerga <span>boramiz?</span></h2>
             </div>
             <button type="button" className="nd-close" onClick={() => setOpen(false)} aria-label="Yopish">

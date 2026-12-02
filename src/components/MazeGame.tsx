@@ -1,5 +1,5 @@
 /**
- * NEXUS ARENA — SKY MAZE 3D
+ * KHUMCHA ARENA — SKY MAZE 3D
  * MazeGame component.
  *
  * App.tsx dagi import bilan mos:
@@ -175,7 +175,7 @@ export const MazeGame: React.FC<MazeGameProps> = ({
         <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-white/10 p-5 sm:p-7">
           <div>
             <div className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-cyan-300">
-              <Zap size={15} /> NEXUS MINI GAME
+              <Zap size={15} /> KHUMCHA MINI GAME
             </div>
             <h2 className="text-2xl font-black sm:text-3xl">SKY MAZE</h2>
             <p className="mt-1 text-sm text-slate-400">

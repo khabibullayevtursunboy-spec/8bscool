@@ -101,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onAdminUnlocked, setAc
 
         {/* Bottom Bar with inconspicuous "8B" plain text (No buttons, plain gray text) */}
         <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 select-none">
-          <span>O'zbekiston Respublikasi Xalq Ta'limi Vazirligi tasarrufidagi 29-sonli maktab</span>
+          <span>O'zbekiston Respublikasi Xalq Ta'limi Vazirligi tasarrufidagi KHUMCHA</span>
           
           {/* Secret Made in Tursunboy / 8B trigger */}
           <div className="flex items-center gap-2">

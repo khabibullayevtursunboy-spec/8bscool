@@ -203,7 +203,7 @@ export const TeacherPanelModal: React.FC<TeacherPanelModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-emerald-200/80">
-                29-Maktab Ta'lim va Boshqaruv Tizimi • O'qituvchi Boshqaruv Kabineti
+                KHUMCHA Ta'lim va Boshqaruv Tizimi • O'qituvchi Boshqaruv Kabineti
               </p>
             </div>
           </div>
@@ -630,7 +630,7 @@ export const TeacherPanelModal: React.FC<TeacherPanelModalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-850 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
                 <div>
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">
-                    29-Maktab O'quvchilari Umumiy Reytingi
+                    KHUMCHA O'quvchilari Umumiy Reytingi
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     O'quvchilarning XP, Coin, level va yutuqlari bo'yicha saralangan to'liq ro'yxati

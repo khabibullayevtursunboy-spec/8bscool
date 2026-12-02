@@ -164,7 +164,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Sozlamalar & Promokod
               </h3>
               <p className="text-xs text-blue-400 font-bold">
-                8-Sinf Texnologiya fani portali
+                KHUMCHA Texnologiya fani portali
               </p>
             </div>
           </div>
@@ -273,7 +273,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-950/50 to-indigo-950/50 border-2 border-blue-500/30 text-xs text-slate-300 space-y-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
             <p className="font-black text-blue-400 flex items-center gap-1.5">
               <Wrench className="w-4 h-4 text-blue-400" />
-              29-Maktab 8-Sinf Texnologiya Fani
+              KHUMCHA Texnologiya Fani
             </p>
             <p className="leading-relaxed text-[11px] text-slate-400 font-medium">
               Tokarlik stanoklari, duradgorlik, chilangarlik, elektrotexnika va texnologik xaritalar bo'yicha interaktiv darslik va savol-javob maydoni.
@@ -285,7 +285,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="p-4 border-t-2 border-slate-800 bg-slate-950/80 space-y-2">
           <h4 className="text-xs font-black text-white">Ma'lumotlar backup / tiklash</h4>
           <div className="flex gap-2">
-            <button type="button" onClick={() => downloadJson(StorageService.exportAll(), '8class-backup.json')} className="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">Eksport (JSON)</button>
+            <button type="button" onClick={() => downloadJson(StorageService.exportAll(), 'KHUMCHA-backup.json')} className="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">Eksport (JSON)</button>
             <label className="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 text-center cursor-pointer">Import
               <input type="file" accept="application/json" className="hidden" onChange={async (e) => {
                 const f = e.target.files?.[0]; if (!f) return;
@@ -334,7 +334,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             Made in Tursunboy
           </div>
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-            29-sonli umumiy o'rta ta'lim maktabi
+            KHUMCHA umumiy o'rta ta'lim maktabi
           </span>
         </div>
       </div>

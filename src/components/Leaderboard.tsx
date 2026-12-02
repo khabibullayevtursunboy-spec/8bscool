@@ -42,7 +42,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ currentUser }) => {
             Intellektual Reyting
           </span>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-white mt-1 mb-2">
-            29-Maktab Peshqadamlari
+            KHUMCHA Peshqadamlari
           </h2>
           <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
             Viktorinalar, 1v1 multiplayer janglar va o'qituvchilarni xolis baholash orqali to'plangan umumiy natijalar bo'yicha maktabimizning eng faol o'quvchilari!

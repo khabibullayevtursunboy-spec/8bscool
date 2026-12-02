@@ -61,7 +61,7 @@ export const DigitalLibrary: React.FC<{ currentUser?: User | null }> = ({ curren
             <span>Raqamli Darsliklar & Qo'llanmalar</span>
           </div>
           <h2 className="font-display font-black text-2xl sm:text-3xl text-white tracking-tight">
-            29-Maktab Elektron Kutubxonasi
+            KHUMCHA Elektron Kutubxonasi
           </h2>
           <p className="text-xs sm:text-sm text-teal-100/90 leading-relaxed font-medium">
             Maktab dasturidagi rasmiy darsliklar, qo'llanmalar, texnologik xaritalar va elektron kitoblarni to'g'ridan-to'g'ri o'qing yoki ko'rib chiqing.

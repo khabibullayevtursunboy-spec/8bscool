@@ -109,7 +109,7 @@ export const TeacherAuthModal: React.FC<TeacherAuthModalProps> = ({
                 O'qituvchi Tizimi
               </h3>
               <p className="text-xs text-emerald-100">
-                29-Maktab o'qituvchilari uchun maxsus portal
+                KHUMCHA o'qituvchilari uchun maxsus portal
               </p>
             </div>
           </div>

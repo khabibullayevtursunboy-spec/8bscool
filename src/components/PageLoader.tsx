@@ -347,7 +347,7 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ title, duration = 4000 }
         </div>
       </div>
 
-      <div className="pl-brand">29-maktab • 8-sinf gaming portal</div>
+      <div className="pl-brand">KHUMCHA</div>
     </div>
   );
 };

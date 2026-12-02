@@ -1,5 +1,5 @@
 // Service worker: app-shell + static cache, NetworkFirst navigations, CacheFirst hashed assets.
-const CACHE = '8class-cache-v3'; // bump -> eski keshlar tozalanadi
+const CACHE = 'KHUMCHA-cache-v3'; // bump -> eski keshlar tozalanadi
 const APP_SHELL = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {

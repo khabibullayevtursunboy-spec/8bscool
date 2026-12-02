@@ -657,11 +657,11 @@ export default function App() {
                 <div>
                   <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-5 px-4 py-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 text-cyan-700 dark:text-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.15)] animate-fadeIn">
                     <Sparkles className="w-4 h-4 text-fuchsia-500 animate-pulse" />
-                    <span>8-SINF • GAMING & INTELLEKTUAL ARENA</span>
+                    <span>KHUMCHA • GAMING & INTELLEKTUAL ARENA</span>
                   </div>
 
                   <h1 className="gaming-portal-title">
-                    <span className="block">{settings.heroTitle || '8-SINF UCHUN GAMING PORTAL'}</span>
+                    <span className="block">{settings.heroTitle || 'KHUMCHA UCHUN GAMING PORTAL'}</span>
                   </h1>
 
                   <p className="gaming-portal-subtitle mt-6 max-w-xl">
@@ -715,7 +715,7 @@ export default function App() {
                   <div className="relative isolate h-full min-h-[204px] sm:min-h-[354px] rounded-[22px] overflow-hidden group">
                     <img
                       src={schoolHeroBanner}
-                      alt="8-Sinf o'quvchilari"
+                      alt="KHUMCHA o'quvchilari"
                       decoding="async"
                       width={1200}
                       height={480}
@@ -725,7 +725,7 @@ export default function App() {
                       <div className="flex items-center gap-2 mb-1.5">
                         <GraduationCap className="w-5 h-5 text-amber-400" />
                         <span className="text-xs font-bold tracking-wide text-cyan-200 uppercase">
-                          29-Maktab Iqtidorlari
+                          KHUMCHA Iqtidorlari
                         </span>
                       </div>
                       <h3 className="font-display font-black text-xl text-white">

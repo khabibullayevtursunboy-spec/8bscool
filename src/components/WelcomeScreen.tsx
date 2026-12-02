@@ -715,13 +715,13 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, theme = '
           <div className="wl-fade-up" style={{ '--delay': '100ms' } as React.CSSProperties}>
             <span className="wl-pill">
               <Sparkles className="w-3.5 h-3.5 text-fuchsia-300" />
-              29-MAKTAB • 8-SINF TEXNOLOGIYA PORTALI
+              KHUMCHA TEXNOLOGIYA PORTALI
             </span>
           </div>
 
           {/* Sarlavha */}
           <div className="wl-over wl-display mt-8 wl-fade-up" style={{ '--delay': '250ms' } as React.CSSProperties}>
-            8-sinf uchun
+            KHUMCHA
           </div>
 
           <h1 className="wl-title mt-3" aria-label="Gaming Portal">
@@ -825,7 +825,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, theme = '
             </div>
           </div>
           <p className="text-center text-[10px] font-semibold tracking-wider text-slate-500 mt-4">
-            © 2026 29-sonli maktab • 8-sinf texnologiya ta'limi
+            © 2026 KHUMCHA ta'limi
           </p>
         </div>
       </div>

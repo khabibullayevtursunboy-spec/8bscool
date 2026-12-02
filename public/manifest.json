@@ -1,7 +1,7 @@
 {
-  "name": "8class — 8-Sinf Ta'lim & Multiplayer",
-  "short_name": "8class",
-  "description": "8-sinf uchun interaktiv ta'lim, uy vazifalari, multiplayer viktorinalar va o'yinlar.",
+  "name": "KHUMCHA — KHUMCHA Ta'lim & Multiplayer",
+  "short_name": "KHUMCHA",
+  "description": "KHUMCHA interaktiv ta'lim, uy vazifalari, multiplayer viktorinalar va o'yinlar.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

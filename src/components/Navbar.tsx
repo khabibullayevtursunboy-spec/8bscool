@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * NEXUS ARENA — suzuvchi shisha navbar.
+ * KHUMCHA ARENA — suzuvchi shisha navbar.
  * O'quvchining darajasi (XP halqasi), tangalari va tezkor tugmalar shu yerda.
  */
 
@@ -94,14 +94,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="nx-nav-in">
         {/* ---- Logo ---- */}
         <button type="button" onClick={onOpenProfile} className="nx-brand" aria-label="Profilni ochish">
-          <span className="nx-orb">
-            <span className="nx-orb-ring" />
-            <Gamepad2 size={20} strokeWidth={2.4} />
-            <i className="nx-orb-spark"><Sparkles size={10} /></i>
-          </span>
+          <img src="/logo-mark.svg" alt="KHUMCHA" className="nx-logo" width={32} height={32} />
           <span className="nx-brand-txt">
-            <b>NEXUS</b>
-            <small>8-B · ARENA</small>
+            <b>KHUMCHA</b>
+            <small>TA'LIM · ARENA</small>
           </span>
         </button>
 
